@@ -30,3 +30,14 @@ Each entry has a dated title, then **Context** (what prompted it), **Decision** 
 - Books: Open Library work (not individual editions). Title, author(s), first publication year, cover.
 - Anime: TMDB show (whole show, not per season). Title, studio, first air year, cover.
 **Why:** The external ID lets us fetch anything else later, so genres, tracklists, series, page counts, etc. are skipped for now. Each source tracks the work at the level I think of it. TMDB was chosen over AniList for anime because it treats a show as one unit; the cost is missing romaji titles.
+
+## 2026-11-17: Tech stack
+
+**Context:** Need a web stack that is readable, type-safe, and can grow into a polished UI, phone use, and possibly other users.
+**Decision:** SvelteKit with TypeScript, SQLite via Drizzle, running on Node.
+**Why:**
+- SvelteKit: good for a polished interactive UI, readable components, and a clear server/browser boundary. Chosen over plain server-rendered HTML (Hono + htmx), which is simpler but awkward for rich UI.
+- Drizzle: type-safe queries without needing deep SQL knowledge. Chosen over plain SQL (no type checking) and ORMs like Prisma (hide too much).
+- SQLite: a single file with no database server, easy backups, and easy to analyze directly. Postgres would suit many users, but that's speculative; Drizzle keeps a later switch contained.
+- Node: the stable default. Bun's speed matters little since SvelteKit uses Vite in development.
+- Phone access: deferred. A web app keeps all options open (hosting, private network, installing as a PWA). Keeping data and logic out of UI code keeps a future native app possible.
