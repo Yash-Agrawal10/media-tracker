@@ -1,0 +1,25 @@
+# Media Tracker
+
+A personal app for tracking the media I consume.
+
+## Agent Workflow
+- One concern per change. Stop after each change so I can review it.
+- Don't touch unrelated code, even to tidy it. Propose that as a separate change.
+- Large scale, long term planning in conversation is good. Implementation goes step by step.
+- Never commit. I make all commits myself.
+- Ask before major architectural decisions, and state any smaller scale decisions. Never silently make any decisions.
+- Keep explanations short and concise. Too much text or information is overwhelming.
+
+## Code Style
+- Simple, short, modular. Readability over cleverness.
+- Small files and functions, each with one clear job.
+- Minimal dependencies. Each one must justify itself.
+- No speculative abstractions or features "for later".
+- Comments explain why, not what. Don't overcomment.
+- Avoid framework magic. I like knowing what code does by reading it.
+
+## Files
+- Keep the layout self explanatory and clear. Don't add random config and other files unless necessary.
+- `DECISIONS.md` records architectural decisions (context, decision, why). Read it
+  before proposing architectural changes. Add an entry when one is made. Keep it short, concise, and manageable.
+- Keep this `CLAUDE.md` file short. Update it when how we work changes.
