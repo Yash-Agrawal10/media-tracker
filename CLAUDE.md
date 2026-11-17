@@ -20,6 +20,6 @@ A personal app for tracking the media I consume.
 
 ## Files
 - Keep the layout self explanatory and clear. Don't add random config and other files unless necessary.
-- `DECISIONS.md` records architectural decisions (context, decision, why). Read it
+- `DECISIONS.md` records project decisions (context, decision, why). Read it
   before proposing architectural changes. Add an entry when one is made. Keep it short, concise, and manageable.
 - Keep this `CLAUDE.md` file short. Update it when how we work changes.
