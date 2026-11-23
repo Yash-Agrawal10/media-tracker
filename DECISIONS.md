@@ -41,3 +41,9 @@ Each entry has a dated title, then **Context** (what prompted it), **Decision** 
 - SQLite: a single file with no database server, easy backups, and easy to analyze directly. Postgres would suit many users, but that's speculative; Drizzle keeps a later switch contained.
 - Node: the stable default. Bun's speed matters little since SvelteKit uses Vite in development.
 - Phone access: deferred. A web app keeps all options open (hosting, private network, installing as a PWA). Keeping data and logic out of UI code keeps a future native app possible.
+
+## 2026-11-23: Database driver and migrations
+
+**Context:** Need a SQLite driver for Drizzle and a way to change the schema over time.
+**Decision:** `better-sqlite3` as the driver. Schema changes go through `drizzle-kit generate`, which writes SQL migration files that get committed, then `drizzle-kit migrate` applies them. The database path comes from `DATABASE_URL`.
+**Why:** `better-sqlite3` is mature and fully supported by Drizzle; Node's built-in `node:sqlite` is less proven with it. Migration files keep a readable record of every schema change, unlike `drizzle-kit push`. The env var lets a hosted deployment use a different path without code changes.
