@@ -47,3 +47,15 @@ Each entry has a dated title, then **Context** (what prompted it), **Decision** 
 **Context:** Need a SQLite driver for Drizzle and a way to change the schema over time.
 **Decision:** `better-sqlite3` as the driver. Schema changes go through `drizzle-kit generate`, which writes SQL migration files that get committed, then `drizzle-kit migrate` applies them. The database path comes from `DATABASE_URL`.
 **Why:** `better-sqlite3` is mature and fully supported by Drizzle; Node's built-in `node:sqlite` is less proven with it. Migration files keep a readable record of every schema change, unlike `drizzle-kit push`. The env var lets a hosted deployment use a different path without code changes.
+
+## 2026-11-23: Core schema
+
+**Context:** Need tables for works and entries that fit all media types.
+**Decision:** One `works` table shared by all types, with `type`, `source` and `external_id` (unique per source), plus title, creators, year and cover URL. One `entries` table with one entry per work. Creators are stored as JSON `[{ id, name }]`. Dates are partial ISO text (`2024`, `2024-03`, `2024-03-15`). Status is required, with no database default. Allowed values are enforced by CHECK constraints. Both tables have `created_at` and `updated_at`. Type-specific columns get added when each type is implemented.
+**Why:** The types share one shape, so one table keeps queries simple. `source` makes each row self-describing if a type ever changes source. TMDB IDs include the kind (`tv/1429`) so movies and shows can't collide. Creator IDs give stable identities that names can't. Partial dates allow backfilling when only the year is known. Leaving out a database default keeps the choice of status visible in code. CHECK constraints keep the database valid on its own.
+
+## 2026-11-23: Per-type fields in side tables
+
+**Context:** Some media types will need fields the others don't (e.g. page count, episode count). Options were nullable columns on `works`, a JSON column, or a side table per type.
+**Decision:** Per-type fields go in a side table per type (e.g. `book_details`, keyed by `work_id`), created only once a type needs its first such field. None for now: only store a field when it's used across many works (stats, filtering), and fetch the rest from the API.
+**Why:** Nullable columns on `works` blur which fields belong to which type. JSON hides mistakes (typo'd keys return NULL, renames orphan data) and can't be constrained easily. Side tables keep each type's fields separate while staying typed and queryable, which matters most once analytics comes in.
