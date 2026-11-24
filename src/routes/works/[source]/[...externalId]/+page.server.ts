@@ -1,4 +1,4 @@
-import { error, fail, redirect } from '@sveltejs/kit';
+import { error, fail } from '@sveltejs/kit';
 import type { Source } from '#lib/domain.ts';
 import { isOneOf } from '#lib/type-guards.ts';
 import { ensureWork, lookupWork, supportedSources } from '#lib/server/catalog.ts';
@@ -40,7 +40,7 @@ export const actions: Actions = {
 		const inserted = insertEntry(work.id, parsed.entry);
 		if (!inserted.ok) return fail(409, { message: 'Already in your library.' });
 
-		redirect(303, '/');
+		return { notice: 'Added to your library.' };
 	},
 
 	update: async ({ params, request }) => {
@@ -53,7 +53,7 @@ export const actions: Actions = {
 		if (!entry) return fail(404, { message: 'Not in your library.' });
 
 		updateEntry(entry.id, parsed.entry);
-		redirect(303, '/');
+		return { notice: 'Saved.' };
 	},
 
 	delete: async ({ params }) => {
@@ -61,6 +61,6 @@ export const actions: Actions = {
 		if (!entry) return fail(404, { message: 'Not in your library.' });
 
 		deleteEntry(entry.id);
-		redirect(303, '/');
+		return { notice: 'Removed from your library.' };
 	}
 };

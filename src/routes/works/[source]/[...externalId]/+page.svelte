@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance, type SubmitFunction } from '$app/forms';
 	import { ratingLabels, ratings, statusLabels, statuses, workTypeLabels } from '#lib/domain.ts';
 	import type { PageProps } from './$types';
 
@@ -7,10 +8,27 @@
 	// A string, since braces in a markup attribute would be read as Svelte expressions.
 	const datePattern = String.raw`\d{4}(-\d{2}(-\d{2})?)?`;
 
+	// Which form is submitting.
+	let pending: 'save' | 'remove' | null = $state(null);
+
+	const onSave: SubmitFunction = () => {
+		pending = 'save';
+		return async ({ update }) => {
+			// Keep the fields as they are, rather than resetting them after success.
+			await update({ reset: false });
+			pending = null;
+		};
+	};
+
 	// NOTE: Needs JavaScript, so before the page has fully loaded, delete won't ask first.
-	function confirmDelete(event: SubmitEvent) {
-		if (!confirm('Remove this from your library?')) event.preventDefault();
-	}
+	const onRemove: SubmitFunction = ({ cancel }) => {
+		if (!confirm('Remove this from your library?')) return cancel();
+		pending = 'remove';
+		return async ({ update }) => {
+			await update();
+			pending = null;
+		};
+	};
 </script>
 
 <svelte:head>
@@ -29,7 +47,12 @@
 <p>{data.entry ? `In your library (${statusLabels[data.entry.status]})` : 'Not tracked'}</p>
 
 <!-- One form for both adding and editing, prefilled when tracked. -->
-<form class="entry" method="POST" action={data.entry ? '?/update' : '?/add'}>
+<form
+	class="entry"
+	method="POST"
+	action={data.entry ? '?/update' : '?/add'}
+	use:enhance={onSave}
+>
 	<label>
 		Status
 		<select name="status" required>
@@ -68,17 +91,23 @@
 		<textarea name="notes" rows="4" value={data.entry?.notes ?? ''}></textarea>
 	</label>
 
-	<!-- Errors from any action on this page, including remove. -->
+	<!-- Results of any action on this page, including remove. -->
 	{#if form?.message}
 		<p class="error" role="alert">{form.message}</p>
+	{:else if form?.notice}
+		<p class="notice" role="status">{form.notice}</p>
 	{/if}
 
-	<button>{data.entry ? 'Save' : 'Add to library'}</button>
+	<button disabled={pending !== null}>
+		{pending === 'save' ? 'Saving…' : data.entry ? 'Save' : 'Add to library'}
+	</button>
 </form>
 
 {#if data.entry}
-	<form class="remove" method="POST" action="?/delete" onsubmit={confirmDelete}>
-		<button>Remove from library</button>
+	<form class="remove" method="POST" action="?/delete" use:enhance={onRemove}>
+		<button disabled={pending !== null}>
+			{pending === 'remove' ? 'Removing…' : 'Remove from library'}
+		</button>
 	</form>
 {/if}
 
@@ -96,11 +125,6 @@
 
 	.entry button {
 		justify-self: start;
-	}
-
-	.error {
-		margin: 0;
-		color: #b00020;
 	}
 
 	.remove {

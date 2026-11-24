@@ -33,3 +33,17 @@ td {
 	text-align: left;
 	vertical-align: top;
 }
+
+/* Feedback messages after a form submit. */
+.error,
+.notice {
+	margin: 0;
+}
+
+.error {
+	color: #b00020;
+}
+
+.notice {
+	color: #1b6e2a;
+}
