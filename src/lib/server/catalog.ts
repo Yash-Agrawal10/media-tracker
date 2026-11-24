@@ -1,9 +1,7 @@
-import { findWorkId, insertWork, type Source } from '#lib/server/db/works.ts';
-import { workTypes } from '#lib/server/db/schema.ts';
+import { sources, workTypes, type Source, type WorkType } from '#lib/domain.ts';
+import { findWorkId, insertWork } from '#lib/server/db/works.ts';
 import { fake } from '#lib/server/sources/fake.ts';
 import type { SearchQuery, SourceClient } from '#lib/server/sources/types.ts';
-
-export type WorkType = (typeof workTypes)[number];
 
 // Where new works of each type are searched for.
 const sourceForType: Record<WorkType, Source> = {
@@ -22,21 +20,13 @@ const clients: Partial<Record<Source, SourceClient>> = {
 // Types that can be searched, i.e. whose source has a client.
 export const supportedTypes = workTypes.filter((type) => clients[sourceForType[type]]);
 
+// Sources whose works can be looked up, i.e. that have a client.
+export const supportedSources = sources.filter((source) => clients[source]);
+
 function clientFor(source: Source): SourceClient {
 	const client = clients[source];
 	if (!client) throw new Error(`No client for source "${source}"`);
 	return client;
-}
-
-// The two checks below are for untrusted strings, e.g. from a URL.
-
-export function isSupportedType(type: string): type is WorkType {
-	return (supportedTypes as string[]).includes(type);
-}
-
-export function isSupportedSource(source: string): source is Source {
-	// Object.hasOwn skips inherited keys like "toString".
-	return Object.hasOwn(clients, source);
 }
 
 export function searchWorks(type: WorkType, query: SearchQuery) {

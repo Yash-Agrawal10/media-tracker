@@ -1,7 +1,7 @@
 import { and, desc, eq, getTableColumns } from 'drizzle-orm';
 import { db } from './client';
 import { entries, works } from './schema';
-import type { Source } from './works';
+import type { Source } from '#lib/domain.ts';
 
 export type EntryInput = Omit<
 	typeof entries.$inferInsert,

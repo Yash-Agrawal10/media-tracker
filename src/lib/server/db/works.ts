@@ -1,9 +1,9 @@
 import { and, eq } from 'drizzle-orm';
 import { db } from './client';
-import { sources, works } from './schema';
+import type { Source } from '#lib/domain.ts';
+import { works } from './schema';
 
 export type WorkInput = Omit<typeof works.$inferInsert, 'id' | 'createdAt' | 'updatedAt'>;
-export type Source = (typeof sources)[number];
 
 export function findWorkId(source: Source, externalId: string): number | undefined {
 	const row = db

@@ -7,11 +7,7 @@ import {
 	uniqueIndex,
 	type AnySQLiteColumn
 } from 'drizzle-orm/sqlite-core';
-
-export const workTypes = ['album', 'book', 'anime'] as const;
-export const sources = ['musicbrainz', 'openlibrary', 'tmdb'] as const;
-export const statuses = ['planned', 'in_progress', 'finished', 'dropped'] as const;
-export const ratings = ['loved', 'liked', 'fine', 'disliked'] as const;
+import { ratings, sources, statuses, workTypes } from '#lib/domain.ts';
 
 export type Creator = { id: string; name: string };
 

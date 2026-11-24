@@ -1,4 +1,5 @@
-import type { Source, WorkInput } from '#lib/server/db/works.ts';
+import type { Source } from '#lib/domain.ts';
+import type { WorkInput } from '#lib/server/db/works.ts';
 
 export type SearchQuery = { title: string; creator?: string };
 

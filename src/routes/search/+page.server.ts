@@ -1,12 +1,13 @@
 import { error } from '@sveltejs/kit';
-import { isSupportedType, searchWorks, supportedTypes } from '#lib/server/catalog.ts';
+import { isOneOf } from '#lib/is-one-of.ts';
+import { searchWorks, supportedTypes } from '#lib/server/catalog.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url }) => {
 	const typeParam = url.searchParams.get('type');
 	// The default only preselects the dropdown. It never triggers a search.
 	const type = typeParam ?? supportedTypes[0];
-	if (!isSupportedType(type)) error(400, `Unsupported type "${type}"`);
+	if (!isOneOf(supportedTypes, type)) error(400, `Unsupported type "${type}"`);
 
 	const title = url.searchParams.get('title')?.trim() ?? '';
 	const creator = url.searchParams.get('creator')?.trim() ?? '';
