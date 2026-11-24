@@ -1,0 +1,35 @@
+/* Global defaults. Page-specific styles stay in each page's <style> block. */
+
+body {
+	max-width: 60rem;
+	margin: 0 auto;
+	padding: 1rem;
+	font-family: system-ui, sans-serif;
+	line-height: 1.5;
+}
+
+/* Browsers give form controls their own smaller font by default. */
+input,
+select,
+textarea,
+button {
+	font: inherit;
+}
+
+nav {
+	display: flex;
+	gap: 1rem;
+	margin-bottom: 1.5rem;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+th,
+td {
+	padding: 0.4rem 0.8rem;
+	border-bottom: 1px solid #ddd;
+	text-align: left;
+	vertical-align: top;
+}

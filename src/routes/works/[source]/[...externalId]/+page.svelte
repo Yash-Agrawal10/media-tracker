@@ -13,18 +13,23 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{data.work.title}</title>
+</svelte:head>
+
 <h1>{data.work.title}</h1>
 
+<!-- e.g. "Radiohead · 2000 · album", skipping missing parts. -->
 <p>
-	{data.work.creators.map((c) => c.name).join(', ')}
-	{#if data.work.year}({data.work.year}){/if}
+	{[data.work.creators.map((c) => c.name).join(', '), data.work.year, data.work.type]
+		.filter(Boolean)
+		.join(' · ')}
 </p>
-<p>{data.work.type}</p>
 
 <p>{data.entry ? 'In your library' : 'Not tracked'}</p>
 
 <!-- One form for both adding and editing, prefilled when tracked. -->
-<form method="POST" action={data.entry ? '?/update' : '?/add'}>
+<form class="entry" method="POST" action={data.entry ? '?/update' : '?/add'}>
 	<label>
 		Status
 		<select name="status" required>
@@ -58,18 +63,45 @@
 
 	<label>
 		Notes
-		<textarea name="notes" value={data.entry?.notes ?? ''}></textarea>
+		<textarea name="notes" rows="4" value={data.entry?.notes ?? ''}></textarea>
 	</label>
+
+	<!-- Errors from any action on this page, including remove. -->
+	{#if form?.message}
+		<p class="error" role="alert">{form.message}</p>
+	{/if}
 
 	<button>{data.entry ? 'Save' : 'Add to library'}</button>
 </form>
 
 {#if data.entry}
-	<form method="POST" action="?/delete" onsubmit={confirmDelete}>
+	<form class="remove" method="POST" action="?/delete" onsubmit={confirmDelete}>
 		<button>Remove from library</button>
 	</form>
 {/if}
 
-{#if form?.message}
-	<p>{form.message}</p>
-{/if}
+<style>
+	.entry {
+		display: grid;
+		gap: 0.75rem;
+		max-width: 24rem;
+	}
+
+	label {
+		display: grid;
+		gap: 0.25rem;
+	}
+
+	.entry button {
+		justify-self: start;
+	}
+
+	.error {
+		margin: 0;
+		color: #b00020;
+	}
+
+	.remove {
+		margin-top: 2rem;
+	}
+</style>

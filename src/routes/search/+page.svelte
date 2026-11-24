@@ -4,6 +4,10 @@
 	let { data }: PageProps = $props();
 </script>
 
+<svelte:head>
+	<title>Search</title>
+</svelte:head>
+
 <h1>Search</h1>
 
 <form method="GET">
