@@ -1,8 +1,9 @@
-import { error } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import { isOneOf } from '#lib/is-one-of.ts';
-import { lookupWork, supportedSources } from '#lib/server/catalog.ts';
-import { findEntryForWork } from '#lib/server/db/entries.ts';
-import type { PageServerLoad } from './$types';
+import { ensureWork, lookupWork, supportedSources } from '#lib/server/catalog.ts';
+import { findEntryForWork, insertEntry } from '#lib/server/db/entries.ts';
+import { parseEntryForm } from '#lib/server/entry-form.ts';
+import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
 	if (!isOneOf(supportedSources, params.source)) error(404, `Unsupported source "${params.source}"`);
@@ -14,4 +15,21 @@ export const load: PageServerLoad = async ({ params }) => {
 	const entry = findEntryForWork(work.source, work.externalId);
 
 	return { work, status: entry?.status ?? null };
+};
+
+export const actions: Actions = {
+	default: async ({ params, request }) => {
+		if (!isOneOf(supportedSources, params.source)) error(404, `Unsupported source "${params.source}"`);
+
+		const parsed = parseEntryForm(await request.formData());
+		if (!parsed.ok) return fail(400, { message: parsed.message });
+
+		const work = await ensureWork(params.source, params.externalId);
+		if (!work.ok) return fail(404, { message: 'Work not found.' });
+
+		const inserted = insertEntry(work.id, parsed.entry);
+		if (!inserted.ok) return fail(409, { message: 'Already in your library.' });
+
+		redirect(303, '/');
+	}
 };
