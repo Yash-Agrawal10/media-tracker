@@ -1,35 +1,66 @@
 import { error, fail, redirect } from '@sveltejs/kit';
+import type { Source } from '#lib/domain.ts';
 import { isOneOf } from '#lib/type-guards.ts';
 import { ensureWork, lookupWork, supportedSources } from '#lib/server/catalog.ts';
-import { findEntryForWork, insertEntry } from '#lib/server/db/entries.ts';
+import {
+	deleteEntry,
+	findEntryForWork,
+	insertEntry,
+	updateEntry
+} from '#lib/server/db/entries.ts';
 import { parseEntryForm } from '#lib/server/entry-form.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ params }) => {
-	if (!isOneOf(supportedSources, params.source)) error(404, `Unsupported source "${params.source}"`);
+function requireSource(source: string): Source {
+	if (!isOneOf(supportedSources, source)) error(404, `Unsupported source "${source}"`);
+	return source;
+}
 
-	const work = await lookupWork(params.source, params.externalId);
+export const load: PageServerLoad = async ({ params }) => {
+	const work = await lookupWork(requireSource(params.source), params.externalId);
 	if (!work) error(404, 'Work not found');
 
 	// Find by fetched external ID, not requested, since sources can redirect IDs.
-	const entry = findEntryForWork(work.source, work.externalId);
+	const entry = findEntryForWork(work.source, work.externalId) ?? null;
 
-	return { work, status: entry?.status ?? null };
+	return { work, entry };
 };
 
+// Update and delete find the entry from the URL, never from an ID in the form.
 export const actions: Actions = {
-	default: async ({ params, request }) => {
-		if (!isOneOf(supportedSources, params.source)) error(404, `Unsupported source "${params.source}"`);
+	add: async ({ params, request }) => {
+		const source = requireSource(params.source);
 
 		const parsed = parseEntryForm(await request.formData());
 		if (!parsed.ok) return fail(400, { message: parsed.message });
 
-		const work = await ensureWork(params.source, params.externalId);
+		const work = await ensureWork(source, params.externalId);
 		if (!work.ok) return fail(404, { message: 'Work not found.' });
 
 		const inserted = insertEntry(work.id, parsed.entry);
 		if (!inserted.ok) return fail(409, { message: 'Already in your library.' });
 
+		redirect(303, '/');
+	},
+
+	update: async ({ params, request }) => {
+		const source = requireSource(params.source);
+
+		const parsed = parseEntryForm(await request.formData());
+		if (!parsed.ok) return fail(400, { message: parsed.message });
+
+		const entry = findEntryForWork(source, params.externalId);
+		if (!entry) return fail(404, { message: 'Not in your library.' });
+
+		updateEntry(entry.id, parsed.entry);
+		redirect(303, '/');
+	},
+
+	delete: async ({ params }) => {
+		const entry = findEntryForWork(requireSource(params.source), params.externalId);
+		if (!entry) return fail(404, { message: 'Not in your library.' });
+
+		deleteEntry(entry.id);
 		redirect(303, '/');
 	}
 };

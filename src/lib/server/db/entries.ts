@@ -28,6 +28,18 @@ export function insertEntry(workId: number, entry: EntryInput): InsertEntryResul
 	return { ok: true, id };
 }
 
+// Throws if there's no such entry
+export function updateEntry(id: number, entry: EntryInput): void {
+	const { changes } = db.update(entries).set(entry).where(eq(entries.id, id)).run();
+	if (changes === 0) throw new Error(`Entry ${id} not found for update`);
+}
+
+// Throws if there's no such entry
+export function deleteEntry(id: number): void {
+	const { changes } = db.delete(entries).where(eq(entries.id, id)).run();
+	if (changes === 0) throw new Error(`Entry ${id} not found for delete`);
+}
+
 export function findEntryForWork(source: Source, externalId: string) {
 	return db
 		.select(getTableColumns(entries))
