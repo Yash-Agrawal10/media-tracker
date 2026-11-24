@@ -9,7 +9,8 @@
 {#if data.entries.length === 0}
 	<p>Nothing tracked yet.</p>
 {:else}
-	<table>
+	<!-- Work pages call the source's API, so don't preload them on hover. -->
+	<table data-sveltekit-preload-data="tap">
 		<thead>
 			<tr>
 				<th>Title</th>
@@ -25,7 +26,7 @@
 		<tbody>
 			{#each data.entries as entry (entry.id)}
 				<tr>
-					<td>{entry.title}</td>
+					<td><a href="/works/{entry.source}/{entry.externalId}">{entry.title}</a></td>
 					<td>{entry.creators.map((c) => c.name).join(', ')}</td>
 					<td>{entry.type}</td>
 					<td>{entry.year ?? ''}</td>

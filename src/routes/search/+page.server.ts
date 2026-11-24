@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { searchWorks, supportedTypes, type WorkType } from '#lib/server/catalog.ts';
+import { isSupportedType, searchWorks, supportedTypes } from '#lib/server/catalog.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url }) => {
@@ -18,7 +18,3 @@ export const load: PageServerLoad = async ({ url }) => {
 
 	return { types: supportedTypes, query: { type, title, creator }, results };
 };
-
-function isSupportedType(type: string): type is WorkType {
-	return (supportedTypes as string[]).includes(type);
-}

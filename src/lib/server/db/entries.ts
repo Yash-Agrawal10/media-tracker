@@ -1,6 +1,7 @@
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq, getTableColumns } from 'drizzle-orm';
 import { db } from './client';
 import { entries, works } from './schema';
+import type { Source } from './works';
 
 export type EntryInput = Omit<
 	typeof entries.$inferInsert,
@@ -27,6 +28,15 @@ export function insertEntry(workId: number, entry: EntryInput): InsertEntryResul
 	return { ok: true, id };
 }
 
+export function findEntryForWork(source: Source, externalId: string) {
+	return db
+		.select(getTableColumns(entries))
+		.from(entries)
+		.innerJoin(works, eq(entries.workId, works.id))
+		.where(and(eq(works.source, source), eq(works.externalId, externalId)))
+		.get();
+}
+
 // Each entry with the work it's about, newest first.
 export function listEntries() {
 	return db
@@ -37,6 +47,8 @@ export function listEntries() {
 			rating: entries.rating,
 			notes: entries.notes,
 			type: works.type,
+			source: works.source,
+			externalId: works.externalId,
 			title: works.title,
 			creators: works.creators,
 			year: works.year

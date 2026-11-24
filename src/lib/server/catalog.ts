@@ -28,8 +28,23 @@ function clientFor(source: Source): SourceClient {
 	return client;
 }
 
+// The two checks below are for untrusted strings, e.g. from a URL.
+
+export function isSupportedType(type: string): type is WorkType {
+	return (supportedTypes as string[]).includes(type);
+}
+
+export function isSupportedSource(source: string): source is Source {
+	// Object.hasOwn skips inherited keys like "toString".
+	return Object.hasOwn(clients, source);
+}
+
 export function searchWorks(type: WorkType, query: SearchQuery) {
 	return clientFor(sourceForType[type]).search(query);
+}
+
+export function lookupWork(source: Source, externalId: string) {
+	return clientFor(source).lookup(externalId);
 }
 
 export type EnsureWorkResult = { ok: true; id: number } | { ok: false; reason: 'not_found' };
