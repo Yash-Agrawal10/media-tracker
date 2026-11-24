@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ratingLabels, statusLabels, workTypeLabels } from '#lib/domain.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -32,10 +33,10 @@
 				<tr>
 					<td><a href="/works/{entry.source}/{entry.externalId}">{entry.title}</a></td>
 					<td>{entry.creators.map((c) => c.name).join(', ')}</td>
-					<td>{entry.type}</td>
+					<td>{workTypeLabels[entry.type]}</td>
 					<td>{entry.year ?? ''}</td>
-					<td>{entry.status}</td>
-					<td>{entry.rating ?? ''}</td>
+					<td>{statusLabels[entry.status]}</td>
+					<td>{entry.rating ? ratingLabels[entry.rating] : ''}</td>
 					<td>{entry.date ?? ''}</td>
 					<td>{entry.notes ?? ''}</td>
 				</tr>

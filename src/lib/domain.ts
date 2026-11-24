@@ -8,3 +8,24 @@ export const ratings = ['loved', 'liked', 'fine', 'disliked'] as const;
 
 export type WorkType = (typeof workTypes)[number];
 export type Source = (typeof sources)[number];
+export type Status = (typeof statuses)[number];
+export type Rating = (typeof ratings)[number];
+
+// How each value is shown in the UI, separate from what's stored.
+export const workTypeLabels: Record<WorkType, string> = {
+	album: 'Album',
+	book: 'Book',
+	anime: 'Anime'
+};
+export const statusLabels: Record<Status, string> = {
+	planned: 'Planned',
+	in_progress: 'In progress',
+	finished: 'Finished',
+	dropped: 'Dropped'
+};
+export const ratingLabels: Record<Rating, string> = {
+	loved: 'Loved',
+	liked: 'Liked',
+	fine: 'Fine',
+	disliked: 'Disliked'
+};

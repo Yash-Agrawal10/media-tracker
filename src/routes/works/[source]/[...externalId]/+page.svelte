@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ratings, statuses } from '#lib/domain.ts';
+	import { ratingLabels, ratings, statusLabels, statuses, workTypeLabels } from '#lib/domain.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -21,12 +21,12 @@
 
 <!-- e.g. "Radiohead · 2000 · album", skipping missing parts. -->
 <p>
-	{[data.work.creators.map((c) => c.name).join(', '), data.work.year, data.work.type]
+	{[data.work.creators.map((c) => c.name).join(', '), data.work.year, workTypeLabels[data.work.type]]
 		.filter(Boolean)
 		.join(' · ')}
 </p>
 
-<p>{data.entry ? 'In your library' : 'Not tracked'}</p>
+<p>{data.entry ? `In your library (${statusLabels[data.entry.status]})` : 'Not tracked'}</p>
 
 <!-- One form for both adding and editing, prefilled when tracked. -->
 <form class="entry" method="POST" action={data.entry ? '?/update' : '?/add'}>
@@ -35,7 +35,7 @@
 		<select name="status" required>
 			{#each statuses as status (status)}
 				<option value={status} selected={status === (data.entry?.status ?? 'planned')}>
-					{status}
+					{statusLabels[status]}
 				</option>
 			{/each}
 		</select>
@@ -46,7 +46,9 @@
 		<select name="rating">
 			<option value="">—</option>
 			{#each ratings as rating (rating)}
-				<option value={rating} selected={rating === data.entry?.rating}>{rating}</option>
+				<option value={rating} selected={rating === data.entry?.rating}>
+					{ratingLabels[rating]}
+				</option>
 			{/each}
 		</select>
 	</label>

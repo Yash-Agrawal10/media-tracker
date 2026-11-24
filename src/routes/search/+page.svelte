@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { workTypeLabels } from '#lib/domain.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -13,7 +14,7 @@
 <form method="GET">
 	<select name="type" value={data.query.type}>
 		{#each data.types as type (type)}
-			<option value={type}>{type}</option>
+			<option value={type}>{workTypeLabels[type]}</option>
 		{/each}
 	</select>
 	<input name="title" placeholder="Title" value={data.query.title} required />
