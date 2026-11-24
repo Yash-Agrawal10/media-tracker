@@ -1,8 +1,9 @@
-import type { WorkInput } from '#lib/server/db/works.ts';
+import type { Source, WorkInput } from '#lib/server/db/works.ts';
 
 export type SearchQuery = { title: string; creator?: string };
 
 export type Candidate = {
+	source: Source;
 	externalId: string;
 	title: string;
 	creators: string[];

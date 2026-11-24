@@ -1,5 +1,5 @@
 import { findWorkId, insertWork, type Source } from '#lib/server/db/works.ts';
-import type { workTypes } from '#lib/server/db/schema.ts';
+import { workTypes } from '#lib/server/db/schema.ts';
 import { fake } from '#lib/server/sources/fake.ts';
 import type { SearchQuery, SourceClient } from '#lib/server/sources/types.ts';
 
@@ -18,6 +18,9 @@ const clients: Partial<Record<Source, SourceClient>> = {
 	// TODO: Switch to real API instead of fake testing client.
 	musicbrainz: fake
 };
+
+// Types that can be searched, i.e. whose source has a client.
+export const supportedTypes = workTypes.filter((type) => clients[sourceForType[type]]);
 
 function clientFor(source: Source): SourceClient {
 	const client = clients[source];

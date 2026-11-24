@@ -1,0 +1,35 @@
+<script lang="ts">
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+</script>
+
+<h1>Search</h1>
+
+<form method="GET">
+	<select name="type" value={data.query.type}>
+		{#each data.types as type (type)}
+			<option value={type}>{type}</option>
+		{/each}
+	</select>
+	<input name="title" placeholder="Title" value={data.query.title} required />
+	<input name="creator" placeholder="Creator (optional)" value={data.query.creator} />
+	<button>Search</button>
+</form>
+
+{#if data.results}
+	{#if data.results.length === 0}
+		<p>No results.</p>
+	{:else}
+		<!-- Preloading on hover would call the source's API for every result passed over. -->
+		<ul data-sveltekit-preload-data="tap">
+			{#each data.results as result (result.externalId)}
+				<li>
+					<a href="/works/{result.source}/{result.externalId}">{result.title}</a>
+					{result.creators.join(', ')}
+					{#if result.year}({result.year}){/if}
+				</li>
+			{/each}
+		</ul>
+	{/if}
+{/if}

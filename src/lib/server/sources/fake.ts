@@ -16,6 +16,7 @@ function album(externalId: string, title: string, artist: string, year: number):
 
 function toCandidate(work: WorkInput): Candidate {
 	return {
+		source: work.source,
 		externalId: work.externalId,
 		title: work.title,
 		creators: work.creators.map((c) => c.name),

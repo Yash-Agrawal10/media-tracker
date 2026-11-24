@@ -59,3 +59,9 @@ Each entry has a dated title, then **Context** (what prompted it), **Decision** 
 **Context:** Some media types will need fields the others don't (e.g. page count, episode count). Options were nullable columns on `works`, a JSON column, or a side table per type.
 **Decision:** Per-type fields go in a side table per type (e.g. `book_details`, keyed by `work_id`), created only once a type needs its first such field. None for now: only store a field when it's used across many works (stats, filtering), and fetch the rest from the API.
 **Why:** Nullable columns on `works` blur which fields belong to which type. JSON hides mistakes (typo'd keys return NULL, renames orphan data) and can't be constrained easily. Side tables keep each type's fields separate while staying typed and queryable, which matters most once analytics comes in.
+
+## 2026-11-23: Works are browsable, entries added from the work page
+
+**Context:** The first plan was add-driven: search, pick a result, fill in an entry. But the app should also be useful for looking up works you don't track.
+**Decision:** Search results link to a work page per work, at `/works/<source>/<externalId>`. The work page is where an entry gets added. It always fetches the work from its source for now. A work is only stored once someone tracks it.
+**Why:** Centering the work rather than the add flow fits browsing and later social features, with one shareable URL per work. Identifying works by source means the URL works whether or not the work is stored. Always fetching keeps one code path, and the page will eventually show data that isn't stored anyway. Viewing a page never writes to the database.

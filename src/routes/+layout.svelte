@@ -9,4 +9,9 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
+<nav>
+	<a href="/">Library</a>
+	<a href="/search">Search</a>
+</nav>
+
 {@render children()}
