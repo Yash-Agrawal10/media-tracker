@@ -7,6 +7,7 @@ A personal app for tracking the media I consume.
 - Don't touch unrelated code, even to tidy it. Propose that as a separate change.
 - Large scale, long term planning in conversation is good. Implementation goes step by step.
 - Never commit. I make all commits myself.
+- Run `npm test` and `npm run check` before calling a change done, and add or update tests for changed logic.
 - Ask before major architectural decisions, and state any smaller scale decisions. Never silently make any decisions.
 - Keep explanations short and concise. Too much text or information is overwhelming.
 

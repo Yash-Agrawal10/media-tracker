@@ -1,0 +1,96 @@
+import { eq } from 'drizzle-orm';
+import { describe, expect, it, vi } from 'vitest';
+import { db } from './client';
+import { entries, works } from './schema';
+import { storeWork, testWork, useTestDatabase } from './test-helpers';
+
+vi.mock('$app/env/private', () => ({ DATABASE_URL: ':memory:' }));
+useTestDatabase();
+
+// These check the database's own rules, the last line of defense if app code
+// ever lets bad data through. Inserts go straight to the table, skipping our
+// functions, and `as never` bypasses TypeScript to send values it would reject.
+
+function insertEntry(values: Partial<typeof entries.$inferInsert> = {}) {
+	const workId = values.workId ?? storeWork();
+	return db.insert(entries).values({ workId, status: 'planned', ...values }).run();
+}
+
+describe('works', () => {
+	it('rejects an unknown type', () => {
+		expect(() => db.insert(works).values(testWork({ type: 'movie' as never })).run()).toThrow(
+			/CHECK constraint failed: works_type/
+		);
+	});
+
+	it('rejects an unknown source', () => {
+		expect(() => db.insert(works).values(testWork({ source: 'spotify' as never })).run()).toThrow(
+			/CHECK constraint failed: works_source/
+		);
+	});
+
+	it('rejects the same external ID twice from one source', () => {
+		db.insert(works).values(testWork()).run();
+		expect(() => db.insert(works).values(testWork()).run()).toThrow(/UNIQUE constraint failed/);
+	});
+
+	it('allows the same external ID from different sources', () => {
+		db.insert(works).values(testWork({ source: 'musicbrainz', externalId: '1' })).run();
+		db.insert(works).values(testWork({ source: 'tmdb', externalId: '1' })).run();
+		expect(db.select().from(works).all()).toHaveLength(2);
+	});
+
+	it('round-trips creators as JSON', () => {
+		const creators = [{ id: 'a', name: 'Jay-Z' }, { id: 'b', name: 'Kanye West' }];
+		const id = storeWork({ creators });
+		expect(db.select().from(works).where(eq(works.id, id)).get()?.creators).toEqual(creators);
+	});
+});
+
+describe('entries', () => {
+	it('rejects an unknown status', () => {
+		expect(() => insertEntry({ status: 'done' as never })).toThrow(
+			/CHECK constraint failed: entries_status/
+		);
+	});
+
+	it('rejects an unknown rating', () => {
+		expect(() => insertEntry({ rating: 'great' as never })).toThrow(
+			/CHECK constraint failed: entries_rating/
+		);
+	});
+
+	it('allows no rating, date or notes', () => {
+		expect(() => insertEntry({ rating: null, date: null, notes: null })).not.toThrow();
+	});
+
+	it.each(['2024', '2024-03', '2024-03-15'])('accepts the date %s', (date) => {
+		expect(() => insertEntry({ date })).not.toThrow();
+	});
+
+	// The database only checks the shape. Real-date checks happen in the form parser.
+	it.each(['2024-3', '24', 'march', '2024-03-15T10:00', '2024/03/15', ''])(
+		'rejects the date %j',
+		(date) => {
+			expect(() => insertEntry({ date })).toThrow(/CHECK constraint failed: entries_date/);
+		}
+	);
+
+	it('allows only one entry per work', () => {
+		const workId = storeWork();
+		insertEntry({ workId });
+		expect(() => insertEntry({ workId })).toThrow(/UNIQUE constraint failed: entries.work_id/);
+	});
+
+	it('rejects an entry for a work that does not exist', () => {
+		expect(() => insertEntry({ workId: 9999 })).toThrow(/FOREIGN KEY constraint failed/);
+	});
+
+	it('is deleted along with its work', () => {
+		const workId = storeWork();
+		insertEntry({ workId });
+
+		db.delete(works).where(eq(works.id, workId)).run();
+		expect(db.select().from(entries).all()).toEqual([]);
+	});
+});

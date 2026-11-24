@@ -21,7 +21,8 @@ export function createFetcher({ minIntervalMs, maxRetries, headers }: FetcherOpt
 		const now = Date.now();
 		const slot = Math.max(now, nextSlot);
 		nextSlot = slot + minIntervalMs;
-		await sleep(slot - now);
+		// Even a 0ms timer waits about 1ms, so only sleep when needed.
+		if (slot > now) await sleep(slot - now);
 	}
 
 	return async function get(url: string): Promise<Response> {
