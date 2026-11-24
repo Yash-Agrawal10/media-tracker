@@ -1,5 +1,6 @@
+import { LRUCache } from 'lru-cache';
 import { sources, workTypes, type Source, type WorkType } from '#lib/domain.ts';
-import { findWorkId, insertWork } from '#lib/server/db/works.ts';
+import { findWorkId, insertWork, type WorkInput } from '#lib/server/db/works.ts';
 import { musicbrainz } from '#lib/server/sources/musicbrainz.ts';
 import type { SearchQuery, SourceClient } from '#lib/server/sources/types.ts';
 
@@ -32,8 +33,15 @@ export function searchWorks(type: WorkType, query: SearchQuery) {
 	return clientFor(sourceForType[type]).search(query);
 }
 
+const lookupCache = new LRUCache<string, WorkInput, { source: Source; externalId: string }>({
+	max: 1000,
+	ttl: 60 * 60 * 1000,
+	fetchMethod: (_key, _stale, { context }) => clientFor(context.source).lookup(context.externalId)
+});
+
+// Not-found results aren't cached, so they're retried next time.
 export function lookupWork(source: Source, externalId: string) {
-	return clientFor(source).lookup(externalId);
+	return lookupCache.fetch(`${source}/${externalId}`, { context: { source, externalId } });
 }
 
 export type EnsureWorkResult = { ok: true; id: number } | { ok: false; reason: 'not_found' };
@@ -42,7 +50,7 @@ export async function ensureWork(source: Source, externalId: string): Promise<En
 	const existingId = findWorkId(source, externalId);
 	if (existingId !== undefined) return { ok: true, id: existingId };
 
-	const work = await clientFor(source).lookup(externalId);
+	const work = await lookupWork(source, externalId);
 	if (!work) return { ok: false, reason: 'not_found' };
 
 	insertWork(work);
