@@ -17,3 +17,15 @@ export type SourceClient = {
 	// Undefined when the source has no work with this ID.
 	lookup(externalId: string): Promise<WorkInput | undefined>;
 };
+
+// For sources whose search results have everything a full lookup does.
+export function toCandidate(work: WorkInput): Candidate {
+	return {
+		source: work.source,
+		externalId: work.externalId,
+		title: work.title,
+		creators: work.creators.map((c) => c.name),
+		year: work.year ?? null,
+		coverUrl: work.coverUrl ?? null
+	};
+}

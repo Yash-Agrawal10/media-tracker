@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { isOneOf } from '#lib/is-one-of.ts';
+import { isOneOf } from '#lib/type-guards.ts';
 import { searchWorks, supportedTypes } from '#lib/server/catalog.ts';
 import type { PageServerLoad } from './$types';
 

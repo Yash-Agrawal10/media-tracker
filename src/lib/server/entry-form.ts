@@ -1,5 +1,5 @@
 import { ratings, statuses } from '#lib/domain.ts';
-import { isOneOf } from '#lib/is-one-of.ts';
+import { isOneOf } from '#lib/type-guards.ts';
 import type { EntryInput } from '#lib/server/db/entries.ts';
 import { textField } from '#lib/server/form-data.ts';
 

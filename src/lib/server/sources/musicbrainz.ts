@@ -1,0 +1,100 @@
+import { MUSICBRAINZ_CONTACT } from '$app/env/private';
+import type { Creator } from '#lib/server/db/schema.ts';
+import type { WorkInput } from '#lib/server/db/works.ts';
+import { isRecord } from '#lib/type-guards.ts';
+import { createFetcher } from './http';
+import { toCandidate, type SourceClient } from './types';
+
+const api = 'https://musicbrainz.org/ws/2';
+
+// MusicBrainz allows about one request per second, often answers 503 when
+// busy, and rejects requests without a contact in the User-Agent.
+const get = createFetcher({
+	minIntervalMs: 1000,
+	maxRetries: 3,
+	headers: {
+		'User-Agent': `MediaTracker/0.1 ( ${MUSICBRAINZ_CONTACT} )`,
+		Accept: 'application/json'
+	}
+});
+
+// Albums are release groups: an album with all its editions grouped together.
+const albumTypes = ['Album', 'EP'];
+
+const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+export const musicbrainz: SourceClient = {
+	// TODO: Find a way to sort by relevance or something
+	async search({ title, creator }) {
+		const terms = [`releasegroup:${phrase(title)}`, '(primarytype:album OR primarytype:ep)'];
+		if (creator) terms.push(`artist:${phrase(creator)}`);
+		const params = new URLSearchParams({ query: terms.join(' AND '), limit: '20', fmt: 'json' });
+
+		const body = await readJson(await get(`${api}/release-group?${params}`));
+		if (!isRecord(body) || !Array.isArray(body['release-groups'])) throw unexpected();
+		return body['release-groups'].map((group) => toCandidate(toWork(group)));
+	},
+
+	async lookup(externalId) {
+		// Anything else would be rejected by MusicBrainz as a bad request.
+		if (!idPattern.test(externalId)) return undefined;
+
+		const response = await get(`${api}/release-group/${externalId}?inc=artist-credits&fmt=json`);
+		if (response.status === 404) return undefined;
+
+		const body = await readJson(response);
+		// Exists, but isn't something we treat as an album (e.g. a single).
+		if (isRecord(body) && !albumTypes.includes(String(body['primary-type']))) return undefined;
+		return toWork(body);
+	}
+};
+
+async function readJson(response: Response): Promise<unknown> {
+	if (response.status === 403) {
+		throw new Error('MusicBrainz refused the request. Is MUSICBRAINZ_CONTACT set?');
+	}
+	if (!response.ok) throw new Error(`MusicBrainz request failed with status ${response.status}`);
+	return response.json();
+}
+
+// Quotes user text for MusicBrainz's search syntax, where characters like
+// ":" and "(" have special meaning.
+function phrase(text: string): string {
+	return `"${text.replace(/[\\"]/g, '\\$&')}"`;
+}
+
+// Response fields are checked by hand, since the JSON is untrusted.
+function toWork(group: unknown): WorkInput {
+	if (!isRecord(group) || typeof group.id !== 'string' || typeof group.title !== 'string') {
+		throw unexpected();
+	}
+	// Partial dates like "2000" or "2000-10" are allowed, and unknown ones are "".
+	const date = group['first-release-date'];
+	const year = typeof date === 'string' && /^\d{4}/.test(date) ? Number(date.slice(0, 4)) : null;
+
+	return {
+		type: 'album',
+		source: 'musicbrainz',
+		externalId: group.id,
+		title: group.title,
+		creators: toCreators(group['artist-credit']),
+		year,
+		coverUrl: null
+	};
+}
+
+// Uses each artist's name as credited on the album.
+function toCreators(credits: unknown): Creator[] {
+	if (!Array.isArray(credits)) throw unexpected();
+	return credits.map((credit) => {
+		if (!isRecord(credit) || typeof credit.name !== 'string' || !isRecord(credit.artist)) {
+			throw unexpected();
+		}
+		if (typeof credit.artist.id !== 'string') throw unexpected();
+		return { id: credit.artist.id, name: credit.name };
+	});
+}
+
+function unexpected(): Error {
+	return new Error('Unexpected response shape from MusicBrainz');
+}

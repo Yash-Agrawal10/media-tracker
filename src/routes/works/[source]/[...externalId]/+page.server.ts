@@ -1,5 +1,5 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { isOneOf } from '#lib/is-one-of.ts';
+import { isOneOf } from '#lib/type-guards.ts';
 import { ensureWork, lookupWork, supportedSources } from '#lib/server/catalog.ts';
 import { findEntryForWork, insertEntry } from '#lib/server/db/entries.ts';
 import { parseEntryForm } from '#lib/server/entry-form.ts';

@@ -65,3 +65,9 @@ Each entry has a dated title, then **Context** (what prompted it), **Decision** 
 **Context:** The first plan was add-driven: search, pick a result, fill in an entry. But the app should also be useful for looking up works you don't track.
 **Decision:** Search results link to a work page per work, at `/works/<source>/<externalId>`. The work page is where an entry gets added. It always fetches the work from its source for now. A work is only stored once someone tracks it.
 **Why:** Centering the work rather than the add flow fits browsing and later social features, with one shareable URL per work. Identifying works by source means the URL works whether or not the work is stored. Always fetching keeps one code path, and the page will eventually show data that isn't stored anyway. Viewing a page never writes to the database.
+
+## 2026-11-24: MusicBrainz client
+
+**Context:** Albums need real metadata from MusicBrainz, which allows about one request per second, often answers 503 when busy, and requires a contact in the User-Agent.
+**Decision:** An album is a MusicBrainz release group with primary type Album or EP (singles maybe later). API clients share a small fetcher (`sources/http.ts`) for spacing, retries on busy responses and timeouts, but each passes its own limits and headers and interprets responses itself. The User-Agent contact comes from `MUSICBRAINZ_CONTACT` in `.env`.
+**Why:** Release groups collapse editions and reissues into one album. Rate limits and status meanings differ per API, while the retry and spacing mechanics don't. Keeping the contact in `.env` keeps personal details out of the repo.

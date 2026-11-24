@@ -1,6 +1,6 @@
 import { sources, workTypes, type Source, type WorkType } from '#lib/domain.ts';
 import { findWorkId, insertWork } from '#lib/server/db/works.ts';
-import { fake } from '#lib/server/sources/fake.ts';
+import { musicbrainz } from '#lib/server/sources/musicbrainz.ts';
 import type { SearchQuery, SourceClient } from '#lib/server/sources/types.ts';
 
 // Where new works of each type are searched for.
@@ -13,8 +13,7 @@ const sourceForType: Record<WorkType, Source> = {
 // Sources without a client yet are missing.
 // Eventually partial will be removed.
 const clients: Partial<Record<Source, SourceClient>> = {
-	// TODO: Switch to real API instead of fake testing client.
-	musicbrainz: fake
+	musicbrainz
 };
 
 // Types that can be searched, i.e. whose source has a client.
