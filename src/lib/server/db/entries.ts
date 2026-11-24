@@ -1,6 +1,6 @@
-import { eq } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { db } from './client';
-import { entries } from './schema';
+import { entries, works } from './schema';
 
 export type EntryInput = Omit<
 	typeof entries.$inferInsert,
@@ -25,4 +25,24 @@ export function insertEntry(workId: number, entry: EntryInput): InsertEntryResul
 		.returning({ id: entries.id })
 		.get();
 	return { ok: true, id };
+}
+
+// Each entry with the work it's about, newest first.
+export function listEntries() {
+	return db
+		.select({
+			id: entries.id,
+			status: entries.status,
+			date: entries.date,
+			rating: entries.rating,
+			notes: entries.notes,
+			type: works.type,
+			title: works.title,
+			creators: works.creators,
+			year: works.year
+		})
+		.from(entries)
+		.innerJoin(works, eq(entries.workId, works.id))
+		.orderBy(desc(entries.createdAt))
+		.all();
 }
