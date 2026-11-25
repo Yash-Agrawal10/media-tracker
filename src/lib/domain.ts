@@ -17,6 +17,11 @@ export const workTypeLabels: Record<WorkType, string> = {
 	book: 'Book',
 	anime: 'Anime'
 };
+export const workTypePluralLabels: Record<WorkType, string> = {
+	album: 'Albums',
+	book: 'Books',
+	anime: 'Anime'
+};
 export const statusLabels: Record<Status, string> = {
 	planned: 'Planned',
 	in_progress: 'In progress',

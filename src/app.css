@@ -154,7 +154,10 @@ select {
 	cursor: pointer;
 }
 
-button {
+/* .button is for links that act like buttons, e.g. "Search" in an empty state. */
+button,
+.button {
+	display: inline-block;
 	padding: var(--space-2) var(--space-4);
 	border: 1px solid transparent;
 	border-radius: var(--radius-sm);
@@ -167,8 +170,10 @@ button {
 		border-color var(--transition);
 }
 
-button:hover:not(:disabled) {
+button:hover:not(:disabled),
+.button:hover {
 	background: var(--accent-hover);
+	text-decoration: none;
 }
 
 button:disabled {
@@ -195,24 +200,6 @@ button.danger:hover:not(:disabled) {
 	border-radius: var(--radius-lg);
 	background: var(--surface);
 	box-shadow: var(--shadow);
-}
-
-table {
-	border-collapse: collapse;
-}
-
-th,
-td {
-	padding: var(--space-2) var(--space-3);
-	border-bottom: 1px solid var(--border);
-	text-align: left;
-	vertical-align: top;
-}
-
-th {
-	color: var(--text-muted);
-	font-size: var(--text-sm);
-	font-weight: 600;
 }
 
 /* Feedback messages after a form submit. */
