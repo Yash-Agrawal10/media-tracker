@@ -23,4 +23,5 @@ A personal app for tracking the media I consume.
 - Keep the layout self explanatory and clear. Don't add random config and other files unless necessary.
 - `DECISIONS.md` records project decisions (context, decision, why). Read it
   before proposing architectural changes. Add an entry when one is made. Keep it short, concise, and manageable.
+- `TODO.md` tracks planned and deferred work. Update it when something is deferred or done.
 - Keep this `CLAUDE.md` file short. Update it when how we work changes.

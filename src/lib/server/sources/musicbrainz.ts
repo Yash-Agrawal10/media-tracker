@@ -30,7 +30,6 @@ function coverUrl(id: string): string {
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export const musicbrainz: SourceClient = {
-	// TODO: Find a way to sort by relevance or something
 	async search({ title, creator }) {
 		const terms = [`releasegroup:${phrase(title)}`, '(primarytype:album OR primarytype:ep)'];
 		if (creator) terms.push(`artist:${phrase(creator)}`);
