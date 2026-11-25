@@ -2,6 +2,7 @@ import { LRUCache } from 'lru-cache';
 import { sources, workTypes, type Source, type WorkType } from '#lib/domain.ts';
 import { findWorkId, insertWork, type WorkInput } from '#lib/server/db/works.ts';
 import { musicbrainz } from '#lib/server/sources/musicbrainz.ts';
+import { openlibrary } from '#lib/server/sources/openlibrary.ts';
 import type { SearchQuery, SourceClient } from '#lib/server/sources/types.ts';
 
 // Where new works of each type are searched for.
@@ -14,7 +15,8 @@ const sourceForType: Record<WorkType, Source> = {
 // Sources without a client yet are missing.
 // Eventually partial will be removed.
 const clients: Partial<Record<Source, SourceClient>> = {
-	musicbrainz
+	musicbrainz,
+	openlibrary
 };
 
 // Types that can be searched, i.e. whose source has a client.

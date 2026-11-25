@@ -1,0 +1,106 @@
+import { API_CONTACT } from '$app/env/private';
+import type { Creator } from '#lib/server/db/schema.ts';
+import type { WorkInput } from '#lib/server/db/works.ts';
+import { isRecord } from '#lib/type-guards.ts';
+import { createFetcher } from './http';
+import { toCandidate, type SourceClient } from './types';
+
+const api = 'https://openlibrary.org';
+
+// Open Library allows 3 requests per second when the User-Agent names the app
+// and a contact (1 per second otherwise). This stays a little under that.
+const get = createFetcher({
+	minIntervalMs: 400,
+	maxRetries: 3,
+	headers: {
+		'User-Agent': `MediaTracker/0.1 (${API_CONTACT})`,
+		Accept: 'application/json'
+	}
+});
+
+// Only the fields we read, since Open Library asks clients not to fetch everything.
+const fields = 'key,title,author_key,author_name,first_publish_year,cover_i';
+
+// Books are Open Library works: a book with all its editions grouped together.
+// IDs look like "OL893414W"; Open Library itself prefixes them with "/works/".
+const idPattern = /^OL\d+W$/;
+
+export const openlibrary: SourceClient = {
+	async search({ title, creator }) {
+		const params = new URLSearchParams({ title, fields, limit: '20' });
+		if (creator) params.set('author', creator);
+
+		return (await searchDocs(params)).map((doc) => toCandidate(toWork(doc)));
+	},
+
+	// Uses search rather than the works API, whose responses have author IDs but
+	// not names, and often no year. Searching by key isn't documented, and it
+	// misses works merged into another, so their old IDs count as not found.
+	async lookup(externalId) {
+		if (!idPattern.test(externalId)) return undefined;
+
+		const params = new URLSearchParams({ q: `key:/works/${externalId}`, fields });
+		const [doc] = await searchDocs(params);
+		if (doc === undefined) return undefined;
+
+		// Keys match exactly today, but since that's undocumented, never return a different work.
+		const work = toWork(doc);
+		if (work.externalId !== externalId) throw unexpected();
+		return work;
+	}
+};
+
+async function searchDocs(params: URLSearchParams): Promise<unknown[]> {
+	const response = await get(`${api}/search.json?${params}`);
+	if (!response.ok) throw new Error(`Open Library request failed with status ${response.status}`);
+
+	const body: unknown = await response.json();
+	if (!isRecord(body) || !Array.isArray(body.docs)) throw unexpected();
+	return body.docs;
+}
+
+// Response fields are checked by hand, since the JSON is untrusted.
+function toWork(doc: unknown): WorkInput {
+	if (!isRecord(doc) || typeof doc.key !== 'string' || typeof doc.title !== 'string') {
+		throw unexpected();
+	}
+	const externalId = doc.key.replace(/^\/works\//, '');
+	if (!idPattern.test(externalId)) throw unexpected();
+
+	const year = doc.first_publish_year;
+	const coverId = doc.cover_i;
+
+	return {
+		type: 'book',
+		source: 'openlibrary',
+		externalId,
+		title: doc.title,
+		creators: toCreators(doc.author_key, doc.author_name),
+		year: typeof year === 'number' ? year : null,
+		// Only works with a cover have a cover ID, so this never points at a missing image.
+		coverUrl: typeof coverId === 'number' ? coverUrl(coverId) : null
+	};
+}
+
+// Authors come as two lists in matching order, one of IDs and one of names.
+// Both are missing for works without a known author.
+function toCreators(keys: unknown, names: unknown): Creator[] {
+	if (keys === undefined && names === undefined) return [];
+	if (!Array.isArray(keys) || !Array.isArray(names) || keys.length !== names.length) {
+		throw unexpected();
+	}
+	return keys.map((id, i) => {
+		const name = names[i];
+		if (typeof id !== 'string' || typeof name !== 'string') throw unexpected();
+		return { id, name };
+	});
+}
+
+// The medium size is 180×283.
+function coverUrl(coverId: number): string {
+	return `https://covers.openlibrary.org/b/id/${coverId}-M.jpg`;
+}
+
+function unexpected(): Error {
+	return new Error('Unexpected response shape from Open Library');
+}

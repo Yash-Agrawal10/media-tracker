@@ -11,13 +11,14 @@ Planned and deferred work, roughly in priority order within each section.
 
 ## Sources
 
-- Books from Open Library.
 - Anime from TMDB.
 
 ## Robustness
 
 - Show a friendlier page when a source is down, possibly falling back to stored data for tracked works.
 - Treat MusicBrainz's 400 for unusual-but-valid-looking IDs (e.g. all zeros) as not found, instead of a 500.
+- Follow Open Library redirects for merged works, instead of treating old IDs as not found.
+- Retry network errors like connection resets in the fetcher, not just busy responses. Open Library had a short burst of them.
 
 ## Later
 

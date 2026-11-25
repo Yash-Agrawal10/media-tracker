@@ -1,4 +1,4 @@
-import { MUSICBRAINZ_CONTACT } from '$app/env/private';
+import { API_CONTACT } from '$app/env/private';
 import type { Creator } from '#lib/server/db/schema.ts';
 import type { WorkInput } from '#lib/server/db/works.ts';
 import { isRecord } from '#lib/type-guards.ts';
@@ -13,7 +13,7 @@ const get = createFetcher({
 	minIntervalMs: 1000,
 	maxRetries: 3,
 	headers: {
-		'User-Agent': `MediaTracker/0.1 ( ${MUSICBRAINZ_CONTACT} )`,
+		'User-Agent': `MediaTracker/0.1 ( ${API_CONTACT} )`,
 		Accept: 'application/json'
 	}
 });
@@ -56,7 +56,7 @@ export const musicbrainz: SourceClient = {
 
 async function readJson(response: Response): Promise<unknown> {
 	if (response.status === 403) {
-		throw new Error('MusicBrainz refused the request. Is MUSICBRAINZ_CONTACT set?');
+		throw new Error('MusicBrainz refused the request. Is API_CONTACT set?');
 	}
 	if (!response.ok) throw new Error(`MusicBrainz request failed with status ${response.status}`);
 	return response.json();

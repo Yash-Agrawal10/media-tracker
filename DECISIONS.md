@@ -71,3 +71,9 @@ Each entry has a dated title, then **Context** (what prompted it), **Decision** 
 **Context:** Albums need real metadata from MusicBrainz, which allows about one request per second, often answers 503 when busy, and requires a contact in the User-Agent.
 **Decision:** An album is a MusicBrainz release group with primary type Album or EP (singles maybe later). API clients share a small fetcher (`sources/http.ts`) for spacing, retries on busy responses and timeouts, but each passes its own limits and headers and interprets responses itself. The User-Agent contact comes from `MUSICBRAINZ_CONTACT` in `.env`.
 **Why:** Release groups collapse editions and reissues into one album. Rate limits and status meanings differ per API, while the retry and spacing mechanics don't. Keeping the contact in `.env` keeps personal details out of the repo.
+
+## 2026-11-24: Open Library client
+
+**Context:** Books need metadata from Open Library. Its works API has author IDs but not names, and often no year, so a lookup would take one request per author.
+**Decision:** A book is an Open Library work, identified by its work key (e.g. `OL893414W`). Search and lookup both use `search.json`, and lookup searches by key, which returns everything in one request but isn't documented. Works merged into another count as not found under their old IDs. The User-Agent contact, now shared by all clients, is `API_CONTACT` (renamed from `MUSICBRAINZ_CONTACT`).
+**Why:** One request per lookup, with the same fields as search results. Merged works are rare, and our links come from search, which uses current IDs.

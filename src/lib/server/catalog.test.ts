@@ -5,65 +5,81 @@ import { works } from './db/schema';
 import { storeWork, testWork, useTestDatabase } from './db/test-helpers';
 import type { SourceClient } from './sources/types';
 
-// The real MusicBrainz client is replaced by a fake whose answers each test sets.
-const client = vi.hoisted(() => ({
-	search: vi.fn<SourceClient['search']>(),
-	lookup: vi.fn<SourceClient['lookup']>()
-}));
-vi.mock('./sources/musicbrainz', () => ({ musicbrainz: client }));
+// The real source clients are replaced by fakes whose answers each test sets.
+const { albums, books } = vi.hoisted(() => {
+	const fakeClient = () => ({
+		search: vi.fn<SourceClient['search']>(),
+		lookup: vi.fn<SourceClient['lookup']>()
+	});
+	return { albums: fakeClient(), books: fakeClient() };
+});
+vi.mock('./sources/musicbrainz', () => ({ musicbrainz: albums }));
+vi.mock('./sources/openlibrary', () => ({ openlibrary: books }));
 vi.mock('$app/env/private', () => ({ DATABASE_URL: ':memory:' }));
 useTestDatabase();
 
 beforeEach(() => {
-	client.search.mockReset();
-	client.lookup.mockReset();
+	for (const fake of [albums, books]) {
+		fake.search.mockReset();
+		fake.lookup.mockReset();
+	}
 });
 
 // The lookup cache lives for the whole file, so each test uses its own IDs to
 // avoid seeing another test's cached results.
 
 describe('searchWorks', () => {
-	it('searches the source for the type', async () => {
-		client.search.mockResolvedValue([]);
+	it('searches MusicBrainz for albums', async () => {
+		albums.search.mockResolvedValue([]);
 		await searchWorks('album', { title: 'kid a' });
-		expect(client.search).toHaveBeenCalledWith({ title: 'kid a' });
+
+		expect(albums.search).toHaveBeenCalledWith({ title: 'kid a' });
+		expect(books.search).not.toHaveBeenCalled();
+	});
+
+	it('searches Open Library for books', async () => {
+		books.search.mockResolvedValue([]);
+		await searchWorks('book', { title: 'dune' });
+
+		expect(books.search).toHaveBeenCalledWith({ title: 'dune' });
+		expect(albums.search).not.toHaveBeenCalled();
 	});
 });
 
 describe('lookupWork', () => {
 	it('returns the source’s work', async () => {
 		const work = testWork({ externalId: 'lookup-1' });
-		client.lookup.mockResolvedValue(work);
+		albums.lookup.mockResolvedValue(work);
 
 		expect(await lookupWork('musicbrainz', 'lookup-1')).toEqual(work);
-		expect(client.lookup).toHaveBeenCalledWith('lookup-1');
+		expect(albums.lookup).toHaveBeenCalledWith('lookup-1');
 	});
 
 	it('remembers the work, so a second lookup makes no request', async () => {
-		client.lookup.mockResolvedValue(testWork({ externalId: 'lookup-2' }));
+		albums.lookup.mockResolvedValue(testWork({ externalId: 'lookup-2' }));
 
 		await lookupWork('musicbrainz', 'lookup-2');
 		await lookupWork('musicbrainz', 'lookup-2');
-		expect(client.lookup).toHaveBeenCalledTimes(1);
+		expect(albums.lookup).toHaveBeenCalledTimes(1);
 	});
 
 	it('shares one request between simultaneous lookups', async () => {
-		client.lookup.mockResolvedValue(testWork({ externalId: 'lookup-3' }));
+		albums.lookup.mockResolvedValue(testWork({ externalId: 'lookup-3' }));
 
 		await Promise.all([lookupWork('musicbrainz', 'lookup-3'), lookupWork('musicbrainz', 'lookup-3')]);
-		expect(client.lookup).toHaveBeenCalledTimes(1);
+		expect(albums.lookup).toHaveBeenCalledTimes(1);
 	});
 
 	it('does not remember a missing work, so it is retried', async () => {
-		client.lookup.mockResolvedValue(undefined);
+		albums.lookup.mockResolvedValue(undefined);
 
 		expect(await lookupWork('musicbrainz', 'lookup-4')).toBeUndefined();
 		expect(await lookupWork('musicbrainz', 'lookup-4')).toBeUndefined();
-		expect(client.lookup).toHaveBeenCalledTimes(2);
+		expect(albums.lookup).toHaveBeenCalledTimes(2);
 	});
 
 	it('keeps different works apart', async () => {
-		client.lookup.mockImplementation(async (id) => testWork({ externalId: id }));
+		albums.lookup.mockImplementation(async (id) => testWork({ externalId: id }));
 
 		expect((await lookupWork('musicbrainz', 'lookup-5'))?.externalId).toBe('lookup-5');
 		expect((await lookupWork('musicbrainz', 'lookup-6'))?.externalId).toBe('lookup-6');
@@ -75,11 +91,11 @@ describe('ensureWork', () => {
 		const id = storeWork({ externalId: 'ensure-1' });
 
 		expect(await ensureWork('musicbrainz', 'ensure-1')).toEqual({ ok: true, id });
-		expect(client.lookup).not.toHaveBeenCalled();
+		expect(albums.lookup).not.toHaveBeenCalled();
 	});
 
 	it('looks up and stores a new work', async () => {
-		client.lookup.mockResolvedValue(testWork({ externalId: 'ensure-2', title: 'Kid A' }));
+		albums.lookup.mockResolvedValue(testWork({ externalId: 'ensure-2', title: 'Kid A' }));
 
 		const result = await ensureWork('musicbrainz', 'ensure-2');
 		expect(result.ok).toBe(true);
@@ -89,14 +105,14 @@ describe('ensureWork', () => {
 	});
 
 	it('reports a work the source does not have', async () => {
-		client.lookup.mockResolvedValue(undefined);
+		albums.lookup.mockResolvedValue(undefined);
 
 		expect(await ensureWork('musicbrainz', 'ensure-3')).toEqual({ ok: false, reason: 'not_found' });
 		expect(db.select().from(works).all()).toEqual([]);
 	});
 
 	it('stores a redirected work under the ID the source returned', async () => {
-		client.lookup.mockResolvedValue(testWork({ externalId: 'ensure-4-new' }));
+		albums.lookup.mockResolvedValue(testWork({ externalId: 'ensure-4-new' }));
 
 		const result = await ensureWork('musicbrainz', 'ensure-4-old');
 		const [stored] = db.select().from(works).all();
@@ -105,10 +121,10 @@ describe('ensureWork', () => {
 	});
 
 	it('reuses a recent lookup instead of asking the source again', async () => {
-		client.lookup.mockResolvedValue(testWork({ externalId: 'ensure-5' }));
+		albums.lookup.mockResolvedValue(testWork({ externalId: 'ensure-5' }));
 
 		await lookupWork('musicbrainz', 'ensure-5');
 		await ensureWork('musicbrainz', 'ensure-5');
-		expect(client.lookup).toHaveBeenCalledTimes(1);
+		expect(albums.lookup).toHaveBeenCalledTimes(1);
 	});
 });

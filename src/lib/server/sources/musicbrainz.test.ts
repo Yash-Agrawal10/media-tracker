@@ -16,7 +16,7 @@ vi.mock('./http', () => ({
 	}
 }));
 const { get } = fake;
-vi.mock('$app/env/private', () => ({ MUSICBRAINZ_CONTACT: 'test@example.com' }));
+vi.mock('$app/env/private', () => ({ API_CONTACT: 'test@example.com' }));
 
 beforeEach(() => {
 	get.mockReset();
@@ -173,7 +173,7 @@ describe('lookup', () => {
 	describe('errors', () => {
 		it('points at the contact setting on a 403', async () => {
 			respond({}, 403);
-			await expect(musicbrainz.lookup(kidAId)).rejects.toThrow('MUSICBRAINZ_CONTACT');
+			await expect(musicbrainz.lookup(kidAId)).rejects.toThrow('API_CONTACT');
 		});
 
 		it.each([400, 500, 503])('throws on a %i', async (status) => {
