@@ -1,12 +1,13 @@
 <script lang="ts">
 	// Shown inside the layout when a page fails to load, e.g. an unknown work.
 	import { page } from '$app/state';
+	import { appName } from '#lib/domain.ts';
 
 	const notFound = $derived(page.status === 404);
 </script>
 
 <svelte:head>
-	<title>{notFound ? 'Not found' : 'Error'} · Media Tracker</title>
+	<title>{notFound ? 'Not found' : 'Error'} · {appName}</title>
 </svelte:head>
 
 <div class="problem card">

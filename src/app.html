@@ -6,7 +6,9 @@
 		<meta name="text-scale" content="scale" />
 		%sveltekit.head%
 	</head>
-	<body data-sveltekit-preload-data="hover">
+	<!-- Preload pages when a link is pressed, not hovered: work pages call
+	     external APIs, and hovering over a grid would fire one per card. -->
+	<body data-sveltekit-preload-data="tap">
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

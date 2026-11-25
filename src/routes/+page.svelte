@@ -2,6 +2,7 @@
 	import StatusPill from '#lib/components/StatusPill.svelte';
 	import WorkCard from '#lib/components/WorkCard.svelte';
 	import {
+		appName,
 		ratingLabels,
 		statuses,
 		statusLabels,
@@ -31,7 +32,7 @@
 </script>
 
 <svelte:head>
-	<title>Library · Media Tracker</title>
+	<title>Library · {appName}</title>
 </svelte:head>
 
 <div class="heading">
@@ -52,8 +53,7 @@
 		<section>
 			<h2>{workTypePluralLabels[section.type]} <span>{section.entries.length}</span></h2>
 
-			<!-- Work pages call the source's API, so don't preload them on hover. -->
-			<ul class="work-grid" data-sveltekit-preload-data="tap">
+			<ul class="work-grid">
 				{#each section.entries as entry (entry.id)}
 					<li>
 						<WorkCard

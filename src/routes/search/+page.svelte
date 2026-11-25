@@ -1,6 +1,6 @@
 <script lang="ts">
 	import WorkCard from '#lib/components/WorkCard.svelte';
-	import { creatorLabels, workTypeLabels } from '#lib/domain.ts';
+	import { appName, creatorLabels, workTypeLabels } from '#lib/domain.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -11,7 +11,7 @@
 </script>
 
 <svelte:head>
-	<title>Search · Media Tracker</title>
+	<title>Search · {appName}</title>
 </svelte:head>
 
 <h1>Search</h1>
@@ -22,11 +22,19 @@
 			<option value={option}>{workTypeLabels[option]}</option>
 		{/each}
 	</select>
-	<input class="title" name="title" placeholder="Title" value={data.query.title} required />
+	<input
+		class="title"
+		name="title"
+		placeholder="Title"
+		aria-label="Title"
+		value={data.query.title}
+		required
+	/>
 	<input
 		class="creator"
 		name="creator"
 		placeholder="{creatorLabels[type]} (optional)"
+		aria-label={creatorLabels[type]}
 		value={data.query.creator}
 	/>
 	<button>Search</button>
@@ -45,8 +53,7 @@
 		{data.results.length === 1 ? 'result' : 'results'} for “{data.query.title}”
 	</p>
 
-	<!-- Preloading on hover would call the source's API for every result passed over. -->
-	<ul class="work-grid" data-sveltekit-preload-data="tap">
+	<ul class="work-grid">
 		{#each data.results as result (result.externalId)}
 			<li>
 				<WorkCard

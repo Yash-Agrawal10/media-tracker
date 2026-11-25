@@ -227,15 +227,15 @@ button.danger:hover:not(:disabled) {
 }
 
 /* Feedback messages after a form submit. */
-.error,
-.notice {
+.form-error,
+.form-notice {
 	margin: 0;
 }
 
-.error {
+.form-error {
 	color: var(--error);
 }
 
-.notice {
+.form-notice {
 	color: var(--success);
 }

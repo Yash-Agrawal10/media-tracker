@@ -2,6 +2,7 @@
 	import '../app.css';
 	import { navigating, page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
+	import { appName } from '#lib/domain.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -25,7 +26,7 @@
 	<div class="bar">
 		<a class="brand" href="/">
 			<img src={favicon} alt="" width="24" height="24" />
-			Media Tracker
+			{appName}
 		</a>
 		<nav>
 			{#each links as link (link.href)}
