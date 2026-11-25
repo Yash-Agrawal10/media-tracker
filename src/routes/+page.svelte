@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Cover from '#lib/components/Cover.svelte';
 	import StatusPill from '#lib/components/StatusPill.svelte';
+	import WorkCard from '#lib/components/WorkCard.svelte';
 	import {
 		ratingLabels,
 		statuses,
@@ -53,22 +53,21 @@
 			<h2>{workTypePluralLabels[section.type]} <span>{section.entries.length}</span></h2>
 
 			<!-- Work pages call the source's API, so don't preload them on hover. -->
-			<ul class="grid" data-sveltekit-preload-data="tap">
+			<ul class="work-grid" data-sveltekit-preload-data="tap">
 				{#each section.entries as entry (entry.id)}
 					<li>
-						<a class="item" href="/works/{entry.source}/{entry.externalId}">
-							<div class="cover">
-								<Cover url={entry.coverUrl} type={entry.type} />
-							</div>
-							<p class="title">{entry.title}</p>
-							<p class="creators">{entry.creators.map((c) => c.name).join(', ')}</p>
-							<div class="meta">
-								<StatusPill status={entry.status} />
-								{#if entry.rating}
-									<span class="rating">{ratingLabels[entry.rating]}</span>
-								{/if}
-							</div>
-						</a>
+						<WorkCard
+							href="/works/{entry.source}/{entry.externalId}"
+							type={entry.type}
+							title={entry.title}
+							creators={entry.creators.map((c) => c.name).join(', ')}
+							coverUrl={entry.coverUrl}
+						>
+							<StatusPill status={entry.status} />
+							{#if entry.rating}
+								<span>{ratingLabels[entry.rating]}</span>
+							{/if}
+						</WorkCard>
 					</li>
 				{/each}
 			</ul>
@@ -101,70 +100,6 @@
 	h2 span {
 		color: var(--text-muted);
 		font-weight: 500;
-	}
-
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-		gap: var(--space-6) var(--space-4);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	/* The whole card is the link, so it's one large target. */
-	.item {
-		display: block;
-		color: inherit;
-	}
-
-	.item:hover {
-		text-decoration: none;
-	}
-
-	.cover {
-		margin-bottom: var(--space-2);
-		border-radius: var(--radius-sm);
-		box-shadow: var(--shadow);
-		transition:
-			transform var(--transition),
-			box-shadow var(--transition);
-	}
-
-	.item:hover .cover {
-		box-shadow: var(--shadow-lg);
-		transform: translateY(-3px);
-	}
-
-	/* Long titles and creator lists are cut off, so cards stay the same height. */
-	.title,
-	.creators {
-		margin: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.title {
-		font-weight: 600;
-	}
-
-	.creators {
-		margin-bottom: var(--space-2);
-		color: var(--text-muted);
-		font-size: var(--text-sm);
-	}
-
-	.meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-2);
-		align-items: center;
-	}
-
-	.rating {
-		color: var(--text-muted);
-		font-size: var(--text-sm);
 	}
 
 	.empty {

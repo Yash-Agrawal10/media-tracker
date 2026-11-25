@@ -1,9 +1,13 @@
 <script lang="ts">
-	import Cover from '#lib/components/Cover.svelte';
-	import { workTypeLabels } from '#lib/domain.ts';
+	import WorkCard from '#lib/components/WorkCard.svelte';
+	import { creatorLabels, workTypeLabels } from '#lib/domain.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	// Follows the URL, but changes as soon as the dropdown does, so the creator
+	// placeholder can say "Artist" or "Author" before searching.
+	let type = $derived(data.query.type);
 </script>
 
 <svelte:head>
@@ -12,47 +16,87 @@
 
 <h1>Search</h1>
 
-<form method="GET">
-	<select name="type" value={data.query.type}>
-		{#each data.types as type (type)}
-			<option value={type}>{workTypeLabels[type]}</option>
+<form class="search card" method="GET">
+	<select name="type" bind:value={type} aria-label="Type">
+		{#each data.types as option (option)}
+			<option value={option}>{workTypeLabels[option]}</option>
 		{/each}
 	</select>
-	<input name="title" placeholder="Title" value={data.query.title} required />
-	<input name="creator" placeholder="Creator (optional)" value={data.query.creator} />
+	<input class="title" name="title" placeholder="Title" value={data.query.title} required />
+	<input
+		class="creator"
+		name="creator"
+		placeholder="{creatorLabels[type]} (optional)"
+		value={data.query.creator}
+	/>
 	<button>Search</button>
 </form>
 
-{#if data.results}
-	{#if data.results.length === 0}
-		<p>No results.</p>
-	{:else}
-		<!-- Preloading on hover would call the source's API for every result passed over. -->
-		<ul data-sveltekit-preload-data="tap">
-			{#each data.results as result (result.externalId)}
-				<li>
-					<Cover url={result.coverUrl} type={data.query.type} width={64} />
-					<div>
-						<a href="/works/{result.source}/{result.externalId}">{result.title}</a>
-						{result.creators.join(', ')}
-						{#if result.year}({result.year}){/if}
-					</div>
-				</li>
-			{/each}
-		</ul>
-	{/if}
+{#if data.results === null}
+	<p class="hint">Search albums from MusicBrainz and books from Open Library.</p>
+{:else if data.results.length === 0}
+	<div class="empty card">
+		<h2>No results</h2>
+		<p>Try a shorter title, or leave out the {creatorLabels[data.query.type].toLowerCase()}.</p>
+	</div>
+{:else}
+	<p class="count">
+		{data.results.length}
+		{data.results.length === 1 ? 'result' : 'results'} for “{data.query.title}”
+	</p>
+
+	<!-- Preloading on hover would call the source's API for every result passed over. -->
+	<ul class="work-grid" data-sveltekit-preload-data="tap">
+		{#each data.results as result (result.externalId)}
+			<li>
+				<WorkCard
+					href="/works/{result.source}/{result.externalId}"
+					type={data.query.type}
+					title={result.title}
+					creators={result.creators.join(', ')}
+					coverUrl={result.coverUrl}
+				>
+					{#if result.year}
+						<span>{result.year}</span>
+					{/if}
+				</WorkCard>
+			</li>
+		{/each}
+	</ul>
 {/if}
 
 <style>
-	ul {
-		padding: 0;
-		list-style: none;
+	/* One row on wide screens; the inputs wrap onto their own lines when narrow. */
+	.search {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+		margin-bottom: var(--space-8);
+		padding: var(--space-4);
 	}
 
-	li {
-		display: flex;
-		gap: 0.75rem;
-		align-items: center;
-		margin-bottom: 0.5rem;
+	.title {
+		flex: 2 1 14rem;
+	}
+
+	.creator {
+		flex: 1 1 11rem;
+	}
+
+	.hint,
+	.count {
+		margin: 0 0 var(--space-6);
+		color: var(--text-muted);
+	}
+
+	.empty {
+		max-width: 28rem;
+		margin: 0 auto;
+		text-align: center;
+	}
+
+	.empty p {
+		margin: 0;
+		color: var(--text-muted);
 	}
 </style>

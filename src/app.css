@@ -202,6 +202,16 @@ button.danger:hover:not(:disabled) {
 	box-shadow: var(--shadow);
 }
 
+/* A responsive grid of WorkCards, as many columns as fit. */
+.work-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+	gap: var(--space-6) var(--space-4);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
 /* Feedback messages after a form submit. */
 .error,
 .notice {

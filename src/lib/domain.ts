@@ -22,6 +22,12 @@ export const workTypePluralLabels: Record<WorkType, string> = {
 	book: 'Books',
 	anime: 'Anime'
 };
+// What a work's creators are called, e.g. in the search form.
+export const creatorLabels: Record<WorkType, string> = {
+	album: 'Artist',
+	book: 'Author',
+	anime: 'Studio'
+};
 export const statusLabels: Record<Status, string> = {
 	planned: 'Planned',
 	in_progress: 'In progress',
