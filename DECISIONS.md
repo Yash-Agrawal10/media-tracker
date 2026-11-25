@@ -77,3 +77,9 @@ Each entry has a dated title, then **Context** (what prompted it), **Decision** 
 **Context:** Books need metadata from Open Library. Its works API has author IDs but not names, and often no year, so a lookup would take one request per author.
 **Decision:** A book is an Open Library work, identified by its work key (e.g. `OL893414W`). Search and lookup both use `search.json`, and lookup searches by key, which returns everything in one request but isn't documented. Works merged into another count as not found under their old IDs. The User-Agent contact, now shared by all clients, is `API_CONTACT` (renamed from `MUSICBRAINZ_CONTACT`).
 **Why:** One request per lookup, with the same fields as search results. Merged works are rare, and our links come from search, which uses current IDs.
+
+## 2026-11-24: UI direction
+
+**Context:** The app worked but looked like unstyled HTML. Options ranged from a CSS framework to hand-written styles, and from a table to a cover grid for the library.
+**Decision:** A clean, minimal style in plain CSS. Colors, spacing, type sizes and radii are variables in `app.css`, with dark values used when the system is in dark mode. Pages style their own layout using those variables. The library is a grid of covers.
+**Why:** No framework keeps dependencies minimal and styles readable where they're used. Variables keep pages consistent and make dark mode one block of overrides. Covers carry the color, so the rest stays neutral.

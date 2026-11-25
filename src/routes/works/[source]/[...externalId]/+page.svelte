@@ -108,7 +108,7 @@
 
 {#if data.entry}
 	<form class="remove" method="POST" action="?/delete" use:enhance={onRemove}>
-		<button disabled={pending !== null}>
+		<button class="danger" disabled={pending !== null}>
 			{pending === 'remove' ? 'Removing…' : 'Remove from library'}
 		</button>
 	</form>

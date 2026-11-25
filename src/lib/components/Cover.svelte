@@ -37,12 +37,12 @@
 		justify-content: center;
 		flex-shrink: 0;
 		overflow: hidden;
-		border-radius: 4px;
-		background: #e5e5e5;
+		border-radius: var(--radius-sm);
+		background: var(--placeholder);
 	}
 
 	span {
-		color: #777;
+		color: var(--text-muted);
 		text-align: center;
 		line-height: 1.2;
 	}
