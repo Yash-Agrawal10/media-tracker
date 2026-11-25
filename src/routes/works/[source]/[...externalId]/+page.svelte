@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance, type SubmitFunction } from '$app/forms';
+	import Cover from '#lib/components/Cover.svelte';
 	import { ratingLabels, ratings, statusLabels, statuses, workTypeLabels } from '#lib/domain.ts';
 	import type { PageProps } from './$types';
 
@@ -34,6 +35,8 @@
 <svelte:head>
 	<title>{data.work.title}</title>
 </svelte:head>
+
+<Cover url={data.work.coverUrl ?? null} size={250} />
 
 <h1>{data.work.title}</h1>
 

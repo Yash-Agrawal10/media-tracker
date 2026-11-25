@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Cover from '#lib/components/Cover.svelte';
 	import { ratingLabels, statusLabels, workTypeLabels } from '#lib/domain.ts';
 	import type { PageProps } from './$types';
 
@@ -31,7 +32,12 @@
 		<tbody>
 			{#each data.entries as entry (entry.id)}
 				<tr>
-					<td><a href="/works/{entry.source}/{entry.externalId}">{entry.title}</a></td>
+					<td>
+						<div class="title">
+							<Cover url={entry.coverUrl} size={48} />
+							<a href="/works/{entry.source}/{entry.externalId}">{entry.title}</a>
+						</div>
+					</td>
 					<td>{entry.creators.map((c) => c.name).join(', ')}</td>
 					<td>{workTypeLabels[entry.type]}</td>
 					<td>{entry.year ?? ''}</td>
@@ -44,3 +50,16 @@
 		</tbody>
 	</table>
 {/if}
+
+<style>
+	/* Rows are as tall as the covers, so center text beside them. */
+	td {
+		vertical-align: middle;
+	}
+
+	.title {
+		display: flex;
+		gap: 0.75rem;
+		align-items: center;
+	}
+</style>

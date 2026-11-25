@@ -91,7 +91,7 @@ describe('search', () => {
 				title: 'Kid A',
 				creators: ['Radiohead'],
 				year: 2000,
-				coverUrl: null
+				coverUrl: `https://coverartarchive.org/release-group/${kidAId}/front-250`
 			}
 		]);
 	});
@@ -122,7 +122,7 @@ describe('lookup', () => {
 			title: 'Kid A',
 			creators: [{ id: 'artist-1', name: 'Radiohead' }],
 			year: 2000,
-			coverUrl: null
+			coverUrl: `https://coverartarchive.org/release-group/${kidAId}/front-250`
 		});
 	});
 
@@ -131,6 +131,15 @@ describe('lookup', () => {
 		respond(releaseGroup({ id: newId }));
 
 		expect((await musicbrainz.lookup(kidAId))?.externalId).toBe(newId);
+	});
+
+	it('builds the cover URL from the returned ID', async () => {
+		const newId = '11111111-2222-4333-8444-555555555555';
+		respond(releaseGroup({ id: newId }));
+
+		expect((await musicbrainz.lookup(kidAId))?.coverUrl).toBe(
+			`https://coverartarchive.org/release-group/${newId}/front-250`
+		);
 	});
 
 	it('accepts EPs', async () => {

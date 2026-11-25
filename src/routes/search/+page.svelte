@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Cover from '#lib/components/Cover.svelte';
 	import { workTypeLabels } from '#lib/domain.ts';
 	import type { PageProps } from './$types';
 
@@ -30,11 +31,28 @@
 		<ul data-sveltekit-preload-data="tap">
 			{#each data.results as result (result.externalId)}
 				<li>
-					<a href="/works/{result.source}/{result.externalId}">{result.title}</a>
-					{result.creators.join(', ')}
-					{#if result.year}({result.year}){/if}
+					<Cover url={result.coverUrl} size={64} />
+					<div>
+						<a href="/works/{result.source}/{result.externalId}">{result.title}</a>
+						{result.creators.join(', ')}
+						{#if result.year}({result.year}){/if}
+					</div>
 				</li>
 			{/each}
 		</ul>
 	{/if}
 {/if}
+
+<style>
+	ul {
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		gap: 0.75rem;
+		align-items: center;
+		margin-bottom: 0.5rem;
+	}
+</style>

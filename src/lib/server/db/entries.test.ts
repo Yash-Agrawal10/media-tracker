@@ -136,7 +136,8 @@ describe('listEntries', () => {
 	});
 
 	it('includes the work each entry is about', () => {
-		const id = addEntry(storeWork({ externalId: 'kid-a', title: 'Kid A' }), finished);
+		const coverUrl = 'https://example.com/kid-a.jpg';
+		const id = addEntry(storeWork({ externalId: 'kid-a', title: 'Kid A', coverUrl }), finished);
 
 		expect(listEntries()).toEqual([
 			{
@@ -147,7 +148,8 @@ describe('listEntries', () => {
 				externalId: 'kid-a',
 				title: 'Kid A',
 				creators: [{ id: 'artist-1', name: 'Radiohead' }],
-				year: 2000
+				year: 2000,
+				coverUrl
 			}
 		]);
 	});

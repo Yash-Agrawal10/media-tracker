@@ -63,7 +63,8 @@ export function listEntries() {
 			externalId: works.externalId,
 			title: works.title,
 			creators: works.creators,
-			year: works.year
+			year: works.year,
+			coverUrl: works.coverUrl
 		})
 		.from(entries)
 		.innerJoin(works, eq(entries.workId, works.id))

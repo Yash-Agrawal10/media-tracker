@@ -21,6 +21,12 @@ const get = createFetcher({
 // Albums are release groups: an album with all its editions grouped together.
 const albumTypes = ['Album', 'EP'];
 
+// Covers are hosted by the Cover Art Archive under the same IDs. Not every
+// album has one, so this URL can 404, and pages fall back to a placeholder.
+function coverUrl(id: string): string {
+	return `https://coverartarchive.org/release-group/${id}/front-250`;
+}
+
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export const musicbrainz: SourceClient = {
@@ -79,7 +85,7 @@ function toWork(group: unknown): WorkInput {
 		title: group.title,
 		creators: toCreators(group['artist-credit']),
 		year,
-		coverUrl: null
+		coverUrl: coverUrl(group.id)
 	};
 }
 
