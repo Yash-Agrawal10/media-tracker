@@ -108,6 +108,20 @@ a:hover {
 	text-decoration: underline;
 }
 
+::selection {
+	background: var(--accent-soft);
+}
+
+/* Honors the system setting for less motion, e.g. card hover lifts. */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
+	}
+}
+
 /* A visible ring for keyboard users, but not on mouse clicks. */
 :focus-visible {
 	outline: 2px solid var(--accent);

@@ -34,7 +34,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.work.title}</title>
+	<title>{data.work.title} · Media Tracker</title>
 </svelte:head>
 
 <!-- The cover, blurred and enlarged, tints the top of the page. A background

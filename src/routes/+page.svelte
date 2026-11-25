@@ -31,7 +31,7 @@
 </script>
 
 <svelte:head>
-	<title>Library</title>
+	<title>Library · Media Tracker</title>
 </svelte:head>
 
 <div class="heading">

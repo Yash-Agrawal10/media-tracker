@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '../app.css';
-	import { page } from '$app/state';
+	import { navigating, page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
 
@@ -16,9 +16,17 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
+<!-- Some pages wait on a source's API, so show that a page is on its way. -->
+{#if navigating.to}
+	<div class="loading" aria-hidden="true"></div>
+{/if}
+
 <header>
 	<div class="bar">
-		<a class="brand" href="/">Media Tracker</a>
+		<a class="brand" href="/">
+			<img src={favicon} alt="" width="24" height="24" />
+			Media Tracker
+		</a>
 		<nav>
 			{#each links as link (link.href)}
 				<a href={link.href} aria-current={page.url.pathname === link.href ? 'page' : undefined}>
@@ -59,6 +67,9 @@
 	}
 
 	.brand {
+		display: flex;
+		gap: var(--space-2);
+		align-items: center;
 		color: var(--text);
 		font-weight: 700;
 		letter-spacing: -0.01em;
@@ -91,6 +102,38 @@
 
 	.brand:hover {
 		text-decoration: none;
+	}
+
+	/* A sliding accent bar. It waits a moment before appearing, so quick
+	   navigations don't flash it. */
+	.loading {
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 20;
+		width: 30%;
+		height: 3px;
+		border-radius: 0 3px 3px 0;
+		background: var(--accent);
+		opacity: 0;
+		animation:
+			appear 0s 150ms forwards,
+			slide 1.2s 150ms ease-in-out infinite;
+	}
+
+	@keyframes appear {
+		to {
+			opacity: 1;
+		}
+	}
+
+	@keyframes slide {
+		from {
+			transform: translateX(-100%);
+		}
+		to {
+			transform: translateX(340%);
+		}
 	}
 
 	main {
