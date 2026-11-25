@@ -36,7 +36,7 @@
 	<title>{data.work.title}</title>
 </svelte:head>
 
-<Cover url={data.work.coverUrl ?? null} size={250} />
+<Cover url={data.work.coverUrl ?? null} type={data.work.type} width={250} />
 
 <h1>{data.work.title}</h1>
 

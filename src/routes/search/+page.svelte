@@ -31,7 +31,7 @@
 		<ul data-sveltekit-preload-data="tap">
 			{#each data.results as result (result.externalId)}
 				<li>
-					<Cover url={result.coverUrl} size={64} />
+					<Cover url={result.coverUrl} type={data.query.type} width={64} />
 					<div>
 						<a href="/works/{result.source}/{result.externalId}">{result.title}</a>
 						{result.creators.join(', ')}

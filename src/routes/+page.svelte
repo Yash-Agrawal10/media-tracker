@@ -34,7 +34,7 @@
 				<tr>
 					<td>
 						<div class="title">
-							<Cover url={entry.coverUrl} size={48} />
+							<Cover url={entry.coverUrl} type={entry.type} width={48} />
 							<a href="/works/{entry.source}/{entry.externalId}">{entry.title}</a>
 						</div>
 					</td>

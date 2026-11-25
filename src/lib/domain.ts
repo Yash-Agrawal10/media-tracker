@@ -29,3 +29,10 @@ export const ratingLabels: Record<Rating, string> = {
 	fine: 'Fine',
 	disliked: 'Disliked'
 };
+
+// Width divided by height of each type's covers: square albums, portrait books and posters.
+export const coverAspect: Record<WorkType, number> = {
+	album: 1,
+	book: 2 / 3,
+	anime: 2 / 3
+};

@@ -1,23 +1,27 @@
 <script lang="ts">
 	// A work's cover, or a "No cover" box when it has none or it fails to load.
 	// Blank while loading.
-	let { url, size }: { url: string | null; size: number } = $props();
+	import { coverAspect, type WorkType } from '#lib/domain.ts';
+
+	let { url, type, width }: { url: string | null; type: WorkType; width: number } = $props();
+
+	const height = $derived(Math.round(width / coverAspect[type]));
 
 	// Remembers which URL failed, so a new URL (e.g. after navigating) gets a fresh try.
 	let failedUrl: string | null = $state(null);
 
 	// Scales with the box, but stays readable on small thumbnails.
-	const fontSize = $derived(Math.max(10, size / 12));
+	const fontSize = $derived(Math.max(10, width / 12));
 </script>
 
-<div class="cover" style:width="{size}px" style:height="{size}px" style:font-size="{fontSize}px">
+<div class="cover" style:width="{width}px" style:height="{height}px" style:font-size="{fontSize}px">
 	{#if url && url !== failedUrl}
 		<!-- Decorative, since the title is always shown next to it. -->
 		<img
 			src={url}
 			alt=""
-			width={size}
-			height={size}
+			{width}
+			{height}
 			loading="lazy"
 			onerror={() => (failedUrl = url)}
 		/>

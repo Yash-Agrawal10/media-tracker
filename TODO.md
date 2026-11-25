@@ -13,7 +13,6 @@ Planned and deferred work, roughly in priority order within each section.
 
 - Books from Open Library.
 - Anime from TMDB.
-- Make `Cover` support non-square covers (book covers and posters are portrait).
 
 ## Robustness
 
