@@ -1,4 +1,5 @@
 <script lang="ts">
+	import StatusPill from '#lib/components/StatusPill.svelte';
 	import WorkCard from '#lib/components/WorkCard.svelte';
 	import { appName, creatorLabels, workTypeLabels } from '#lib/domain.ts';
 	import type { PageProps } from './$types';
@@ -63,6 +64,9 @@
 					creators={result.creators.join(', ')}
 					coverUrl={result.coverUrl}
 				>
+					{#if result.status}
+						<StatusPill status={result.status} />
+					{/if}
 					{#if result.year}
 						<span>{result.year}</span>
 					{/if}

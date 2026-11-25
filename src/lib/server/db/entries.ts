@@ -1,7 +1,7 @@
-import { and, desc, eq, getTableColumns } from 'drizzle-orm';
+import { and, desc, eq, getTableColumns, inArray } from 'drizzle-orm';
 import { db } from './client';
 import { entries, works } from './schema';
-import type { Source } from '#lib/domain.ts';
+import type { Source, Status } from '#lib/domain.ts';
 
 export type EntryInput = Omit<
 	typeof entries.$inferInsert,
@@ -47,6 +47,17 @@ export function findEntryForWork(source: Source, externalId: string) {
 		.innerJoin(works, eq(entries.workId, works.id))
 		.where(and(eq(works.source, source), eq(works.externalId, externalId)))
 		.get();
+}
+
+// Maps each external ID that's in the library to its entry's status.
+export function findStatuses(source: Source, externalIds: string[]): Map<string, Status> {
+	const rows = db
+		.select({ externalId: works.externalId, status: entries.status })
+		.from(entries)
+		.innerJoin(works, eq(entries.workId, works.id))
+		.where(and(eq(works.source, source), inArray(works.externalId, externalIds)))
+		.all();
+	return new Map(rows.map((row) => [row.externalId, row.status]));
 }
 
 // Each entry with the work it's about, newest first.

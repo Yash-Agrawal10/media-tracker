@@ -4,7 +4,6 @@ Planned and deferred work, roughly in priority order within each section.
 
 ## Features
 
-- Mark results already in the library on the search page, with their status.
 - Sort and filter the library (by status and type; by date added, date or rating).
 - Order search results by popularity, e.g. ListenBrainz listen counts.
 - Show a sharper cover on the work page (500px instead of 250px).

@@ -3,6 +3,7 @@ import { db } from './client';
 import {
 	deleteEntry,
 	findEntryForWork,
+	findStatuses,
 	insertEntry,
 	listEntries,
 	updateEntry,
@@ -126,6 +127,40 @@ describe('deleteEntry', () => {
 
 	it('throws for an entry that does not exist', () => {
 		expect(() => deleteEntry(9999)).toThrow('Entry 9999 not found');
+	});
+});
+
+describe('findStatuses', () => {
+	it('returns the status of each tracked work', () => {
+		addEntry(storeWork({ externalId: 'a' }), planned);
+		addEntry(storeWork({ externalId: 'b' }), finished);
+
+		expect(findStatuses('musicbrainz', ['a', 'b'])).toEqual(
+			new Map([
+				['a', 'planned'],
+				['b', 'finished']
+			])
+		);
+	});
+
+	it('leaves out works that are untracked, unstored or not asked for', () => {
+		addEntry(storeWork({ externalId: 'tracked' }));
+		storeWork({ externalId: 'stored' });
+		addEntry(storeWork({ externalId: 'other' }));
+
+		expect(findStatuses('musicbrainz', ['tracked', 'stored', 'missing'])).toEqual(
+			new Map([['tracked', 'planned']])
+		);
+	});
+
+	it('matches only the given source', () => {
+		addEntry(storeWork({ type: 'book', source: 'openlibrary', externalId: 'a' }));
+		expect(findStatuses('musicbrainz', ['a'])).toEqual(new Map());
+	});
+
+	it('handles an empty list', () => {
+		addEntry(storeWork());
+		expect(findStatuses('musicbrainz', [])).toEqual(new Map());
 	});
 });
 
