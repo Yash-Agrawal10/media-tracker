@@ -83,3 +83,9 @@ Each entry has a dated title, then **Context** (what prompted it), **Decision** 
 **Context:** The app worked but looked like unstyled HTML. Options ranged from a CSS framework to hand-written styles, and from a table to a cover grid for the library.
 **Decision:** A clean, minimal style in plain CSS. Colors, spacing, type sizes and radii are variables in `app.css`, with dark values used when the system is in dark mode. Pages style their own layout using those variables. The library is a grid of covers.
 **Why:** No framework keeps dependencies minimal and styles readable where they're used. Variables keep pages consistent and make dark mode one block of overrides. Covers carry the color, so the rest stays neutral.
+
+## 2026-11-25: Library filtering and sorting
+
+**Context:** The library needed filtering by type and status, and sorting.
+**Decision:** The view lives in the URL (`/?type=book&status=finished&sort=rating`), with unknown values falling back to the default. Filters are plain links. The page loads every entry and filters and sorts them in code, not SQL.
+**Why:** The URL keeps the view across refreshes, the back button and bookmarks, like search. A personal library is small enough to load whole, which also gives the filter counts for free.
