@@ -36,8 +36,10 @@ export const actions: Actions = {
 		const work = await ensureWork(source, params.externalId);
 		if (!work.ok) return fail(404, { message: 'Work not found.' });
 
-		const inserted = insertEntry(work.id, parsed.entry);
-		if (!inserted.ok) return fail(409, { message: 'Already in your library.' });
+		if (findEntryForWork(source, params.externalId)) {
+			return fail(409, { message: 'Already in your library.' });
+		}
+		insertEntry(work.id, parsed.entry);
 
 		return { notice: 'Added to your library.' };
 	},

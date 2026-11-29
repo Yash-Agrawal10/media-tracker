@@ -9,7 +9,7 @@ import { beforeAll, beforeEach } from 'vitest';
 import { db } from './client';
 import { entries, works } from './schema';
 import type { Work } from '#lib/domain.ts';
-import { findWorkId, insertWork } from './works';
+import { insertWork } from './works';
 
 /** Builds the real schema from our migrations, and empties the tables before each test. */
 export function useTestDatabase(): void {
@@ -40,9 +40,5 @@ export function testWork(overrides: Partial<Work> = {}): Work {
 
 /** Stores a work and returns its database ID. */
 export function storeWork(overrides: Partial<Work> = {}): number {
-	const work = testWork(overrides);
-	insertWork(work);
-	const id = findWorkId(work.source, work.externalId);
-	if (id === undefined) throw new Error('Test work was not stored');
-	return id;
+	return insertWork(testWork(overrides));
 }

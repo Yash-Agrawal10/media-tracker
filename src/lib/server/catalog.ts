@@ -58,8 +58,7 @@ export async function ensureWork(source: Source, externalId: string): Promise<En
 	const work = await lookupWork(source, externalId);
 	if (!work) return { ok: false, reason: 'not_found' };
 
-	insertWork(work);
-	const id = findWorkId(source, externalId);
-	if (id === undefined) throw new Error(`Work ${source}/${externalId} missing after insert`);
-	return { ok: true, id };
+	const storedId = findWorkId(source, externalId);
+	if (storedId !== undefined) return { ok: true, id: storedId };
+	return { ok: true, id: insertWork(work) };
 }

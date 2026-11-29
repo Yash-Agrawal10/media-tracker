@@ -91,6 +91,15 @@ describe('actions, when the source answers with another ID', () => {
 		expect(findEntryForWork('musicbrainz', 'action-old')).toBeDefined();
 	});
 
+	it('refuses to add a work that is already tracked', async () => {
+		insertEntry(storeWork({ externalId: 'action-old' }), planned);
+
+		expect(await post('add', 'action-old', {})).toMatchObject({
+			status: 409,
+			data: { message: 'Already in your library.' }
+		});
+	});
+
 	it('updates the entry the page showed', async () => {
 		insertEntry(storeWork({ externalId: 'action-old' }), planned);
 

@@ -103,6 +103,18 @@ describe('ensureWork', () => {
 		expect(albums.lookup).not.toHaveBeenCalled();
 	});
 
+	// E.g. a double submit, where the other request finishes its lookup first.
+	it('uses a work stored while its lookup was waiting', async () => {
+		let storedMeanwhile = 0;
+		albums.lookup.mockImplementation(async (id) => {
+			storedMeanwhile = storeWork({ externalId: id });
+			return testWork({ externalId: id });
+		});
+
+		expect(await ensureWork('musicbrainz', 'ensure-6')).toEqual({ ok: true, id: storedMeanwhile });
+		expect(db.select().from(works).all()).toHaveLength(1);
+	});
+
 	it('looks up and stores a new work', async () => {
 		albums.lookup.mockResolvedValue(testWork({ externalId: 'ensure-2', title: 'Kid A' }));
 

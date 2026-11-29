@@ -12,10 +12,8 @@ export function findWorkId(source: Source, externalId: string): number | undefin
 	return row?.id;
 }
 
-/** Does nothing if the work is already stored */
-export function insertWork(work: Work): void {
-	db.insert(works)
-		.values(work)
-		.onConflictDoNothing({ target: [works.source, works.externalId] })
-		.run();
+/** Returns the new work's ID. Throws if the work is already stored. */
+export function insertWork(work: Work): number {
+	const { id } = db.insert(works).values(work).returning({ id: works.id }).get();
+	return id;
 }

@@ -28,36 +28,29 @@ function setTime(iso: string): void {
 	vi.setSystemTime(new Date(iso));
 }
 
-// Adds an entry that the test expects to succeed, and returns its ID.
-function addEntry(workId: number, entry: Entry = planned): number {
-	const result = insertEntry(workId, entry);
-	if (!result.ok) throw new Error(`Expected insert to succeed, got ${result.reason}`);
-	return result.id;
-}
-
 describe('insertEntry', () => {
 	it('stores the entry and returns its ID', () => {
 		const workId = storeWork();
-		const id = addEntry(workId, finished);
+		const id = insertEntry(workId, finished);
 
 		expect(db.select().from(entries).all()).toEqual([
 			expect.objectContaining({ ...finished, id, workId })
 		]);
 	});
 
-	it('reports a work that is already tracked', () => {
+	it('throws for a work that is already tracked, keeping the first entry', () => {
 		const workId = storeWork();
-		addEntry(workId);
+		insertEntry(workId, planned);
 
-		expect(insertEntry(workId, finished)).toEqual({ ok: false, reason: 'already_tracked' });
-		expect(db.select().from(entries).all()).toHaveLength(1);
+		expect(() => insertEntry(workId, finished)).toThrow();
+		expect(db.select().from(entries).all()).toEqual([expect.objectContaining(planned)]);
 	});
 });
 
 describe('findEntryForWork', () => {
 	it('finds the entry by the work’s source and external ID', () => {
 		const workId = storeWork({ externalId: 'kid-a' });
-		const id = addEntry(workId, finished);
+		const id = insertEntry(workId, finished);
 
 		expect(findEntryForWork('musicbrainz', 'kid-a')).toEqual(
 			expect.objectContaining({ ...finished, id, workId })
@@ -74,8 +67,8 @@ describe('findEntryForWork', () => {
 	});
 
 	it('returns only the matching work’s entry', () => {
-		addEntry(storeWork({ externalId: 'a' }), planned);
-		addEntry(storeWork({ externalId: 'b' }), finished);
+		insertEntry(storeWork({ externalId: 'a' }), planned);
+		insertEntry(storeWork({ externalId: 'b' }), finished);
 
 		expect(findEntryForWork('musicbrainz', 'b')?.status).toBe('finished');
 	});
@@ -83,14 +76,14 @@ describe('findEntryForWork', () => {
 
 describe('updateEntry', () => {
 	it('replaces the entry’s fields', () => {
-		const id = addEntry(storeWork(), planned);
+		const id = insertEntry(storeWork(), planned);
 		updateEntry(id, finished);
 
 		expect(db.select().from(entries).get()).toEqual(expect.objectContaining(finished));
 	});
 
 	it('can clear optional fields', () => {
-		const id = addEntry(storeWork(), finished);
+		const id = insertEntry(storeWork(), finished);
 		updateEntry(id, planned);
 
 		expect(db.select().from(entries).get()).toEqual(expect.objectContaining(planned));
@@ -98,7 +91,7 @@ describe('updateEntry', () => {
 
 	it('bumps updatedAt but keeps createdAt', () => {
 		setTime('2026-01-01T00:00:00.000Z');
-		const id = addEntry(storeWork());
+		const id = insertEntry(storeWork(), planned);
 
 		setTime('2026-02-01T00:00:00.000Z');
 		updateEntry(id, finished);
@@ -119,7 +112,7 @@ describe('updateEntry', () => {
 describe('deleteEntry', () => {
 	it('removes the entry but keeps the work', () => {
 		const workId = storeWork({ externalId: 'kid-a' });
-		deleteEntry(addEntry(workId));
+		deleteEntry(insertEntry(workId, planned));
 
 		expect(db.select().from(entries).all()).toEqual([]);
 		expect(findEntryForWork('musicbrainz', 'kid-a')).toBeUndefined();
@@ -132,8 +125,8 @@ describe('deleteEntry', () => {
 
 describe('findStatuses', () => {
 	it('returns the status of each tracked work', () => {
-		addEntry(storeWork({ externalId: 'a' }), planned);
-		addEntry(storeWork({ externalId: 'b' }), finished);
+		insertEntry(storeWork({ externalId: 'a' }), planned);
+		insertEntry(storeWork({ externalId: 'b' }), finished);
 
 		expect(findStatuses('musicbrainz', ['a', 'b'])).toEqual(
 			new Map([
@@ -144,9 +137,9 @@ describe('findStatuses', () => {
 	});
 
 	it('leaves out works that are untracked, unstored or not asked for', () => {
-		addEntry(storeWork({ externalId: 'tracked' }));
+		insertEntry(storeWork({ externalId: 'tracked' }), planned);
 		storeWork({ externalId: 'stored' });
-		addEntry(storeWork({ externalId: 'other' }));
+		insertEntry(storeWork({ externalId: 'other' }), planned);
 
 		expect(findStatuses('musicbrainz', ['tracked', 'stored', 'missing'])).toEqual(
 			new Map([['tracked', 'planned']])
@@ -154,12 +147,12 @@ describe('findStatuses', () => {
 	});
 
 	it('matches only the given source', () => {
-		addEntry(storeWork({ type: 'book', source: 'openlibrary', externalId: 'a' }));
+		insertEntry(storeWork({ type: 'book', source: 'openlibrary', externalId: 'a' }), planned);
 		expect(findStatuses('musicbrainz', ['a'])).toEqual(new Map());
 	});
 
 	it('handles an empty list', () => {
-		addEntry(storeWork());
+		insertEntry(storeWork(), planned);
 		expect(findStatuses('musicbrainz', [])).toEqual(new Map());
 	});
 });
@@ -172,7 +165,7 @@ describe('listEntries', () => {
 
 	it('includes the work each entry is about', () => {
 		const coverUrl = 'https://example.com/kid-a.jpg';
-		const id = addEntry(storeWork({ externalId: 'kid-a', title: 'Kid A', coverUrl }), finished);
+		const id = insertEntry(storeWork({ externalId: 'kid-a', title: 'Kid A', coverUrl }), finished);
 
 		expect(listEntries()).toEqual([
 			{
@@ -191,11 +184,11 @@ describe('listEntries', () => {
 
 	it('lists the newest entries first', () => {
 		setTime('2026-01-01T00:00:00.000Z');
-		addEntry(storeWork({ externalId: 'first', title: 'First' }));
+		insertEntry(storeWork({ externalId: 'first', title: 'First' }), planned);
 		setTime('2026-01-02T00:00:00.000Z');
-		addEntry(storeWork({ externalId: 'second', title: 'Second' }));
+		insertEntry(storeWork({ externalId: 'second', title: 'Second' }), planned);
 		setTime('2026-01-03T00:00:00.000Z');
-		addEntry(storeWork({ externalId: 'third', title: 'Third' }));
+		insertEntry(storeWork({ externalId: 'third', title: 'Third' }), planned);
 
 		expect(listEntries().map((e) => e.title)).toEqual(['Third', 'Second', 'First']);
 	});

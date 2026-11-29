@@ -3,24 +3,14 @@ import { db } from './client';
 import { entries, works } from './schema';
 import type { Entry, Source, Status } from '#lib/domain.ts';
 
-export type InsertEntryResult =
-	| { ok: true; id: number }
-	| { ok: false; reason: 'already_tracked' };
-
-export function insertEntry(workId: number, entry: Entry): InsertEntryResult {
-	const existing = db
-		.select({ id: entries.id })
-		.from(entries)
-		.where(eq(entries.workId, workId))
-		.get();
-	if (existing) return { ok: false, reason: 'already_tracked' };
-
+/** Returns the new entry's ID. Throws if the work already has an entry. */
+export function insertEntry(workId: number, entry: Entry): number {
 	const { id } = db
 		.insert(entries)
 		.values({ ...entry, workId })
 		.returning({ id: entries.id })
 		.get();
-	return { ok: true, id };
+	return id;
 }
 
 /** Throws if there's no such entry */

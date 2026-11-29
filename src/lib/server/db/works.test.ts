@@ -8,20 +8,16 @@ vi.mock('$app/env/private', () => ({ DATABASE_URL: ':memory:' }));
 useTestDatabase();
 
 describe('insertWork', () => {
-	it('stores the work', () => {
-		insertWork(testWork());
-		expect(db.select().from(works).all()).toEqual([
-			expect.objectContaining({ ...testWork(), id: expect.any(Number) })
-		]);
+	it('stores the work and returns its ID', () => {
+		const id = insertWork(testWork());
+		expect(db.select().from(works).all()).toEqual([expect.objectContaining({ ...testWork(), id })]);
 	});
 
-	it('does nothing if the work is already stored, keeping the original', () => {
+	it('throws if the work is already stored, keeping the original', () => {
 		insertWork(testWork({ title: 'Original' }));
-		insertWork(testWork({ title: 'Changed' }));
 
-		const stored = db.select().from(works).all();
-		expect(stored).toHaveLength(1);
-		expect(stored[0].title).toBe('Original');
+		expect(() => insertWork(testWork({ title: 'Changed' }))).toThrow();
+		expect(db.select().from(works).all()).toEqual([expect.objectContaining({ title: 'Original' })]);
 	});
 });
 
