@@ -7,8 +7,7 @@
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { beforeAll, beforeEach } from 'vitest';
 import { db } from './client';
-import { entries, works } from './schema';
-import type { Work } from '#lib/domain.ts';
+import { entries, works, type WorkFields } from './schema';
 import { insertWork } from './works';
 
 /** Builds the real schema from our migrations, and empties the tables before each test. */
@@ -25,7 +24,7 @@ export function useTestDatabase(): void {
 	});
 }
 
-export function testWork(overrides: Partial<Work> = {}): Work {
+export function testWork(overrides: Partial<WorkFields> = {}): WorkFields {
 	return {
 		type: 'album',
 		source: 'musicbrainz',
@@ -39,6 +38,6 @@ export function testWork(overrides: Partial<Work> = {}): Work {
 }
 
 /** Stores a work and returns its database ID. */
-export function storeWork(overrides: Partial<Work> = {}): number {
+export function storeWork(overrides: Partial<WorkFields> = {}): number {
 	return insertWork(testWork(overrides));
 }

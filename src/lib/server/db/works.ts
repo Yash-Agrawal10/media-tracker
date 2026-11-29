@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { db } from './client';
-import type { Source, Work } from '#lib/domain.ts';
-import { works } from './schema';
+import type { Source } from '#lib/domain.ts';
+import { works, type WorkFields } from './schema';
 
 export function findWorkId(source: Source, externalId: string): number | undefined {
 	const row = db
@@ -13,7 +13,7 @@ export function findWorkId(source: Source, externalId: string): number | undefin
 }
 
 /** Returns the new work's ID. Throws if the work is already stored. */
-export function insertWork(work: Work): number {
-	const { id } = db.insert(works).values(work).returning({ id: works.id }).get();
+export function insertWork(fields: WorkFields): number {
+	const { id } = db.insert(works).values(fields).returning({ id: works.id }).get();
 	return id;
 }

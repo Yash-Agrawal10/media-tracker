@@ -5,14 +5,15 @@ removes its entry. Posts to the page's add, update and delete actions.
 -->
 <script lang="ts">
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { ratingLabels, ratings, statusLabels, statuses, type Entry } from '#lib/domain.ts';
+	import { ratingLabels, ratings, statusLabels, statuses } from '#lib/domain.ts';
+	import type { EntryFields } from '#lib/server/db/schema.ts';
 
 	let {
 		entry,
 		form
 	}: {
 		/** Null when the work isn't tracked. */
-		entry: Entry | null;
+		entry: EntryFields | null;
 		/** The last action's result. */
 		form: { message?: string; notice?: string } | null;
 	} = $props();

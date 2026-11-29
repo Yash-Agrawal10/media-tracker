@@ -1,8 +1,9 @@
-import { ratings, statuses, type Entry } from '#lib/domain.ts';
+import { ratings, statuses } from '#lib/domain.ts';
+import type { EntryFields } from '#lib/server/db/schema.ts';
 import { isOneOf } from '#lib/type-guards.ts';
 import { textField } from '#lib/server/form-data.ts';
 
-export type ParseEntryFormResult = { ok: true; entry: Entry } | { ok: false; message: string };
+export type ParseEntryFormResult = { ok: true; entry: EntryFields } | { ok: false; message: string };
 
 /** Form values are untrusted strings, even with the browser's own checks. */
 export function parseEntryForm(formData: FormData): ParseEntryFormResult {

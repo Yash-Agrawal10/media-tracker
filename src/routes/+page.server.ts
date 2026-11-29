@@ -1,6 +1,6 @@
-import { listEntries } from '#lib/server/db/entries.ts';
+import { listEntriesWithWorks } from '#lib/server/db/entries.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = () => {
-	return { entries: listEntries() };
+	return { entries: listEntriesWithWorks() };
 };

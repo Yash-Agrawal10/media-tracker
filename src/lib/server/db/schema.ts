@@ -7,7 +7,13 @@ import {
 	uniqueIndex,
 	type AnySQLiteColumn
 } from 'drizzle-orm/sqlite-core';
-import { ratings, sources, statuses, workTypes, type Creator } from '#lib/domain.ts';
+import { ratings, sources, statuses, workTypes } from '#lib/domain.ts';
+
+/**
+ * The ID is the source's own, so it stays the same if the name changes.
+ * No source field, it should always be somehow bundled with a source for now
+ */
+export type Creator = { id: string; name: string };
 
 /** Values are our own constants, so inlining them into SQL is safe. */
 function oneOf(column: AnySQLiteColumn, values: readonly string[]): SQL {
@@ -48,6 +54,15 @@ export const works = sqliteTable(
 	]
 );
 
+/** A stored work: a whole row. */
+export type Work = typeof works.$inferSelect;
+
+/**
+ * A work's own data, before it's stored: everything the database doesn't fill in.
+ * Sources describe works in this shape.
+ */
+export type WorkFields = Omit<Work, 'id' | 'createdAt' | 'updatedAt'>;
+
 export const entries = sqliteTable(
 	'entries',
 	{
@@ -74,3 +89,9 @@ export const entries = sqliteTable(
 		)
 	]
 );
+
+/** A stored entry: a whole row. Null fields aren't set. */
+export type Entry = typeof entries.$inferSelect;
+
+/** What the user sets on an entry, e.g. from the form. */
+export type EntryFields = Omit<Entry, 'id' | 'workId' | 'createdAt' | 'updatedAt'>;

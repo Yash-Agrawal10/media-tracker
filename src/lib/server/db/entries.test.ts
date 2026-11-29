@@ -5,10 +5,10 @@ import {
 	findEntryForWork,
 	findStatuses,
 	insertEntry,
-	listEntries,
+	listEntriesWithWorks,
 	updateEntry
 } from './entries';
-import type { Entry } from '#lib/domain.ts';
+import type { EntryFields } from './schema';
 import { entries } from './schema';
 import { storeWork, useTestDatabase } from './test-helpers';
 
@@ -19,8 +19,8 @@ afterEach(() => {
 	vi.useRealTimers();
 });
 
-const planned: Entry = { status: 'planned', rating: null, date: null, notes: null };
-const finished: Entry = { status: 'finished', rating: 'loved', date: '2024-03', notes: 'Great' };
+const planned: EntryFields = { status: 'planned', rating: null, date: null, notes: null };
+const finished: EntryFields = { status: 'finished', rating: 'loved', date: '2024-03', notes: 'Great' };
 
 // Timestamps come from the clock, so tests that compare them set it explicitly.
 function setTime(iso: string): void {
@@ -52,9 +52,13 @@ describe('findEntryForWork', () => {
 		const workId = storeWork({ externalId: 'kid-a' });
 		const id = insertEntry(workId, finished);
 
-		expect(findEntryForWork('musicbrainz', 'kid-a')).toEqual(
-			expect.objectContaining({ ...finished, id, workId })
-		);
+		expect(findEntryForWork('musicbrainz', 'kid-a')).toEqual({
+			id,
+			workId,
+			...finished,
+			createdAt: expect.any(String),
+			updatedAt: expect.any(String)
+		});
 	});
 
 	it('returns undefined when the work is stored but not tracked', () => {
@@ -157,27 +161,36 @@ describe('findStatuses', () => {
 	});
 });
 
-describe('listEntries', () => {
+describe('listEntriesWithWorks', () => {
 	it('returns nothing when nothing is tracked', () => {
 		storeWork();
-		expect(listEntries()).toEqual([]);
+		expect(listEntriesWithWorks()).toEqual([]);
 	});
 
 	it('includes the work each entry is about', () => {
 		const coverUrl = 'https://example.com/kid-a.jpg';
-		const id = insertEntry(storeWork({ externalId: 'kid-a', title: 'Kid A', coverUrl }), finished);
+		const workId = storeWork({ externalId: 'kid-a', title: 'Kid A', coverUrl });
+		const id = insertEntry(workId, finished);
 
-		expect(listEntries()).toEqual([
+		expect(listEntriesWithWorks()).toEqual([
 			{
 				id,
+				workId,
 				...finished,
-				type: 'album',
-				source: 'musicbrainz',
-				externalId: 'kid-a',
-				title: 'Kid A',
-				creators: [{ id: 'artist-1', name: 'Radiohead' }],
-				year: 2000,
-				coverUrl
+				createdAt: expect.any(String),
+				updatedAt: expect.any(String),
+				work: {
+					id: workId,
+					type: 'album',
+					source: 'musicbrainz',
+					externalId: 'kid-a',
+					title: 'Kid A',
+					creators: [{ id: 'artist-1', name: 'Radiohead' }],
+					year: 2000,
+					coverUrl,
+					createdAt: expect.any(String),
+					updatedAt: expect.any(String)
+				}
 			}
 		]);
 	});
@@ -190,6 +203,6 @@ describe('listEntries', () => {
 		setTime('2026-01-03T00:00:00.000Z');
 		insertEntry(storeWork({ externalId: 'third', title: 'Third' }), planned);
 
-		expect(listEntries().map((e) => e.title)).toEqual(['Third', 'Second', 'First']);
+		expect(listEntriesWithWorks().map((e) => e.work.title)).toEqual(['Third', 'Second', 'First']);
 	});
 });

@@ -105,11 +105,11 @@
 				{#each section.entries as entry (entry.id)}
 					<li>
 						<WorkCard
-							href="/works/{entry.source}/{entry.externalId}"
-							type={entry.type}
-							title={entry.title}
-							creators={entry.creators.map((c) => c.name).join(', ')}
-							coverUrl={entry.coverUrl}
+							href="/works/{entry.work.source}/{entry.work.externalId}"
+							type={entry.work.type}
+							title={entry.work.title}
+							creators={entry.work.creators.map((c) => c.name).join(', ')}
+							coverUrl={entry.work.coverUrl}
 						>
 							<StatusPill status={entry.status} />
 							{#if entry.rating}

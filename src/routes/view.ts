@@ -3,6 +3,7 @@
 import { ratings, statuses, workTypes } from '#lib/domain.ts';
 import type { Rating, Status, WorkType } from '#lib/domain.ts';
 import { isOneOf } from '#lib/type-guards.ts';
+import type { Entry, Work } from '#lib/server/db/schema.ts';
 
 export const sorts = ['added', 'rating', 'title', 'date', 'released'] as const;
 export type Sort = (typeof sorts)[number];
@@ -54,14 +55,11 @@ export function viewHref(view: View): string {
 	return query ? `/?${query}` : '/';
 }
 
-type Arrangeable = {
-	type: WorkType;
-	status: Status;
-	rating: Rating | null;
-	date: string | null;
-	title: string;
-	year: number | null;
+// The fields each function below reads, so its tests can pass small objects.
+type Arrangeable = Pick<Entry, 'status' | 'rating' | 'date'> & {
+	work: Pick<Work, 'type' | 'title' | 'year'>;
 };
+type Typed = { work: Pick<Work, 'type'> };
 
 /** Missing values go last whichever the direction */
 function missingLast<T>(a: T | null, b: T | null, compare: (a: T, b: T) => number): number {
@@ -77,15 +75,15 @@ const comparators: Record<Sort, (a: Arrangeable, b: Arrangeable, dir: number) =>
 	added: () => 0,
 	// Best first.
 	rating: (a, b, dir) => missingLast(a.rating, b.rating, (x, y) => dir * (rank(x) - rank(y))),
-	title: (a, b, dir) => dir * a.title.localeCompare(b.title),
+	title: (a, b, dir) => dir * a.work.title.localeCompare(b.work.title),
 	// Newest first. Dates are ISO strings, so they compare as text.
 	date: (a, b, dir) => missingLast(a.date, b.date, (x, y) => dir * y.localeCompare(x)),
 	// The work's release year, newest first.
-	released: (a, b, dir) => missingLast(a.year, b.year, (x, y) => dir * (y - x))
+	released: (a, b, dir) => missingLast(a.work.year, b.work.year, (x, y) => dir * (y - x))
 };
 
-function matchesType(entry: { type: WorkType }, view: View): boolean {
-	return !view.type || entry.type === view.type;
+function matchesType(entry: Typed, view: View): boolean {
+	return !view.type || entry.work.type === view.type;
 }
 
 /** The entries the view shows, in its order. Expects entries newest first. */
@@ -105,12 +103,12 @@ export function arrange<T extends Arrangeable>(entries: T[], view: View): T[] {
  * status counts cover the chosen type. Types not in the library are left out,
  * so there are no empty type chips.
  */
-export function filterCounts(entries: { type: WorkType; status: Status }[], view: View) {
+export function filterCounts(entries: (Typed & Pick<Entry, 'status'>)[], view: View) {
 	const ofType = entries.filter((e) => matchesType(e, view));
 	return {
 		all: entries.length,
 		types: workTypes
-			.map((type) => ({ type, count: entries.filter((e) => e.type === type).length }))
+			.map((type) => ({ type, count: entries.filter((e) => e.work.type === type).length }))
 			.filter(({ count }) => count > 0),
 		anyStatus: ofType.length,
 		statuses: statuses.map((status) => ({
@@ -124,8 +122,8 @@ export function filterCounts(entries: { type: WorkType; status: Status }[], view
  * Splits entries into one section per type, in the usual type order, keeping
  * each section's entries in the given order. Types without entries are left out.
  */
-export function groupByType<T extends { type: WorkType }>(entries: T[]) {
+export function groupByType<T extends Typed>(entries: T[]) {
 	return workTypes
-		.map((type) => ({ type, entries: entries.filter((e) => e.type === type) }))
+		.map((type) => ({ type, entries: entries.filter((e) => e.work.type === type) }))
 		.filter((section) => section.entries.length > 0);
 }

@@ -41,13 +41,13 @@ describe('viewHref', () => {
 describe('arrange', () => {
 	// Newest first, as the library lists them.
 	const entries = [
-		{ title: 'Blonde', type: 'album', status: 'finished', rating: 'liked', date: '2024-03', year: 2016 },
-		{ title: 'Jade City', type: 'book', status: 'in_progress', rating: null, date: null, year: 2017 },
-		{ title: 'Kid A', type: 'album', status: 'finished', rating: 'loved', date: '2023', year: 2000 },
-		{ title: 'Amnesiac', type: 'album', status: 'planned', rating: 'liked', date: '2024-11-02', year: null }
+		{ status: 'finished', rating: 'liked', date: '2024-03', work: { title: 'Blonde', type: 'album', year: 2016 } },
+		{ status: 'in_progress', rating: null, date: null, work: { title: 'Jade City', type: 'book', year: 2017 } },
+		{ status: 'finished', rating: 'loved', date: '2023', work: { title: 'Kid A', type: 'album', year: 2000 } },
+		{ status: 'planned', rating: 'liked', date: '2024-11-02', work: { title: 'Amnesiac', type: 'album', year: null } }
 	] as const;
 	const titles = (view: Partial<View>) =>
-		arrange([...entries], { ...everything, ...view }).map((e) => e.title);
+		arrange([...entries], { ...everything, ...view }).map((e) => e.work.title);
 
 	it('keeps everything, newest first, by default', () => {
 		expect(titles({})).toEqual(['Blonde', 'Jade City', 'Kid A', 'Amnesiac']);
@@ -120,15 +120,15 @@ describe('arrange', () => {
 	it('leaves the given list alone', () => {
 		const list = [...entries];
 		arrange(list, { ...everything, sort: 'title' });
-		expect(list.map((e) => e.title)).toEqual(['Blonde', 'Jade City', 'Kid A', 'Amnesiac']);
+		expect(list.map((e) => e.work.title)).toEqual(['Blonde', 'Jade City', 'Kid A', 'Amnesiac']);
 	});
 });
 
 describe('filterCounts', () => {
 	const entries = [
-		{ type: 'album', status: 'finished' },
-		{ type: 'album', status: 'planned' },
-		{ type: 'book', status: 'finished' }
+		{ status: 'finished', work: { type: 'album' } },
+		{ status: 'planned', work: { type: 'album' } },
+		{ status: 'finished', work: { type: 'book' } }
 	] as const;
 	const counts = (view: Partial<View>) => filterCounts([...entries], { ...everything, ...view });
 
@@ -163,9 +163,9 @@ describe('filterCounts', () => {
 describe('groupByType', () => {
 	it('makes a section per type in the usual order, keeping entry order', () => {
 		const entries = [
-			{ type: 'book', title: 'Dune' },
-			{ type: 'album', title: 'Kid A' },
-			{ type: 'album', title: 'Blonde' }
+			{ title: 'Dune', work: { type: 'book' } },
+			{ title: 'Kid A', work: { type: 'album' } },
+			{ title: 'Blonde', work: { type: 'album' } }
 		] as const;
 		expect(groupByType([...entries])).toEqual([
 			{ type: 'album', entries: [entries[1], entries[2]] },

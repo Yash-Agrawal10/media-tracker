@@ -1,5 +1,5 @@
-// The app's fixed vocabulary and the shapes of its data, shared by the
-// database, sources, server and pages. Plain data only, so pages can import it.
+// The app's fixed vocabulary, shared by the database, server and pages.
+// Plain data only, so pages can import it.
 
 export const appName = 'Media Tracker';
 
@@ -12,32 +12,6 @@ export type WorkType = (typeof workTypes)[number];
 export type Source = (typeof sources)[number];
 export type Status = (typeof statuses)[number];
 export type Rating = (typeof ratings)[number];
-
-/**
- * The ID is the source's own, so it stays the same if the name changes.
- * No source field, it should always be somehow bundled with a source for now
-*/
-export type Creator = { id: string; name: string };
-
-/** A work as sources describe it and the database stores it, without database IDs. */
-export type Work = {
-	type: WorkType;
-	source: Source;
-	externalId: string;
-	title: string;
-	creators: Creator[];
-	year: number | null;
-	coverUrl: string | null;
-};
-
-/** What the user records about a work, without database IDs. Null means not set. */
-export type Entry = {
-	status: Status;
-	rating: Rating | null;
-	/** Partial ISO date: "2024", "2024-03" or "2024-03-15". */
-	date: string | null;
-	notes: string | null;
-};
 
 // How each value is shown in the UI, separate from what's stored.
 export const workTypeLabels: Record<WorkType, string> = {

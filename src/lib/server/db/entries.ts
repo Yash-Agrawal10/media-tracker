@@ -1,21 +1,24 @@
 import { and, desc, eq, getTableColumns, inArray } from 'drizzle-orm';
 import { db } from './client';
-import { entries, works } from './schema';
-import type { Entry, Source, Status } from '#lib/domain.ts';
+import { entries, works, type Entry, type EntryFields, type Work } from './schema';
+import type { Source, Status } from '#lib/domain.ts';
+
+/** An entry together with the work it's about. */
+export type EntryWithWork = Entry & { work: Work };
 
 /** Returns the new entry's ID. Throws if the work already has an entry. */
-export function insertEntry(workId: number, entry: Entry): number {
+export function insertEntry(workId: number, fields: EntryFields): number {
 	const { id } = db
 		.insert(entries)
-		.values({ ...entry, workId })
+		.values({ ...fields, workId })
 		.returning({ id: entries.id })
 		.get();
 	return id;
 }
 
 /** Throws if there's no such entry */
-export function updateEntry(id: number, entry: Entry): void {
-	const { changes } = db.update(entries).set(entry).where(eq(entries.id, id)).run();
+export function updateEntry(id: number, fields: EntryFields): void {
+	const { changes } = db.update(entries).set(fields).where(eq(entries.id, id)).run();
 	if (changes === 0) throw new Error(`Entry ${id} not found for update`);
 }
 
@@ -25,7 +28,7 @@ export function deleteEntry(id: number): void {
 	if (changes === 0) throw new Error(`Entry ${id} not found for delete`);
 }
 
-export function findEntryForWork(source: Source, externalId: string) {
+export function findEntryForWork(source: Source, externalId: string): Entry | undefined {
 	return db
 		.select(getTableColumns(entries))
 		.from(entries)
@@ -46,22 +49,9 @@ export function findStatuses(source: Source, externalIds: string[]): Map<string,
 }
 
 /** Each entry with the work it's about, newest first. */
-export function listEntries() {
+export function listEntriesWithWorks(): EntryWithWork[] {
 	return db
-		.select({
-			id: entries.id,
-			status: entries.status,
-			date: entries.date,
-			rating: entries.rating,
-			notes: entries.notes,
-			type: works.type,
-			source: works.source,
-			externalId: works.externalId,
-			title: works.title,
-			creators: works.creators,
-			year: works.year,
-			coverUrl: works.coverUrl
-		})
+		.select({ ...getTableColumns(entries), work: getTableColumns(works) })
 		.from(entries)
 		.innerJoin(works, eq(entries.workId, works.id))
 		.orderBy(desc(entries.createdAt))
