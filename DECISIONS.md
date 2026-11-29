@@ -89,3 +89,9 @@ Each entry has a dated title, then **Context** (what prompted it), **Decision** 
 **Context:** The library needed filtering by type and status, and sorting.
 **Decision:** The view lives in the URL (`/?type=book&status=finished&sort=rating`), with unknown values falling back to the default. Filters are plain links. The page loads every entry and filters and sorts them in code, not SQL.
 **Why:** The URL keeps the view across refreshes, the back button and bookmarks, like search. A personal library is small enough to load whole, which also gives the filter counts for free.
+
+## 2026-11-29: Works are identified by the requested ID
+
+**Context:** Sources can merge a work into another (MusicBrainz does this for duplicates), then answer the old ID with the new one. The work page found entries by the returned ID but its actions by the URL's, so saving a merged work failed.
+**Decision:** A work is always identified by the ID it was requested by: the URL's, and the one it's stored under. The ID a source returns from a lookup is ignored. Handling merges is deferred (see TODO).
+**Why:** One ID throughout keeps the page, its actions and the database in agreement, with no redirects or writes on view. A stored old MusicBrainz ID still works, since MusicBrainz still answers it (Open Library doesn't yet; see TODO). Following merges needs a policy for tracking the same work twice, which isn't worth choosing yet.

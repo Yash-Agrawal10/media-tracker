@@ -17,12 +17,11 @@ function requireSource(source: string): Source {
 }
 
 export const load: PageServerLoad = async ({ params }) => {
-	const work = await lookupWork(requireSource(params.source), params.externalId);
+	const source = requireSource(params.source);
+	const work = await lookupWork(source, params.externalId);
 	if (!work) error(404, 'Work not found');
 
-	// Find by fetched external ID, not requested, since sources can redirect IDs.
-	const entry = findEntryForWork(work.source, work.externalId) ?? null;
-
+	const entry = findEntryForWork(source, params.externalId) ?? null;
 	return { work, entry };
 };
 

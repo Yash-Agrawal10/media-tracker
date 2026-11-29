@@ -78,6 +78,15 @@ describe('lookupWork', () => {
 		expect(albums.lookup).toHaveBeenCalledTimes(2);
 	});
 
+	it('keeps the requested ID when the source answers with another', async () => {
+		albums.lookup.mockResolvedValue(testWork({ externalId: 'lookup-7-new', title: 'Merged' }));
+
+		expect(await lookupWork('musicbrainz', 'lookup-7-old')).toMatchObject({
+			externalId: 'lookup-7-old',
+			title: 'Merged'
+		});
+	});
+
 	it('keeps different works apart', async () => {
 		albums.lookup.mockImplementation(async (id) => testWork({ externalId: id }));
 
@@ -111,12 +120,12 @@ describe('ensureWork', () => {
 		expect(db.select().from(works).all()).toEqual([]);
 	});
 
-	it('stores a redirected work under the ID the source returned', async () => {
+	it('stores the work under the requested ID, even when the source answers with another', async () => {
 		albums.lookup.mockResolvedValue(testWork({ externalId: 'ensure-4-new' }));
 
 		const result = await ensureWork('musicbrainz', 'ensure-4-old');
 		const [stored] = db.select().from(works).all();
-		expect(stored.externalId).toBe('ensure-4-new');
+		expect(stored.externalId).toBe('ensure-4-old');
 		expect(result).toEqual({ ok: true, id: stored.id });
 	});
 

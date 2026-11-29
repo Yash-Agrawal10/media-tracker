@@ -41,9 +41,10 @@ const lookupCache = new LRUCache<string, WorkInput, { source: Source; externalId
 	fetchMethod: (_key, _stale, { context }) => clientFor(context.source).lookup(context.externalId)
 });
 
-// Not-found results aren't cached, so they're retried next time.
-export function lookupWork(source: Source, externalId: string) {
-	return lookupCache.fetch(`${source}/${externalId}`, { context: { source, externalId } });
+export async function lookupWork(source: Source, externalId: string) {
+	const work = await lookupCache.fetch(`${source}/${externalId}`, { context: { source, externalId } });
+	// Use requested ID instead of returned ID on merges. See TODO for details
+	return work && { ...work, externalId };
 }
 
 export type EnsureWorkResult = { ok: true; id: number } | { ok: false; reason: 'not_found' };
@@ -56,8 +57,7 @@ export async function ensureWork(source: Source, externalId: string): Promise<En
 	if (!work) return { ok: false, reason: 'not_found' };
 
 	insertWork(work);
-	// Find by fetched external ID, not requested, since sources can redirect IDs.
-	const id = findWorkId(work.source, work.externalId);
-	if (id === undefined) throw new Error(`Work ${work.source}/${work.externalId} missing after insert`);
+	const id = findWorkId(source, externalId);
+	if (id === undefined) throw new Error(`Work ${source}/${externalId} missing after insert`);
 	return { ok: true, id };
 }
