@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrange, filterCounts, groupByType, parseView, viewHref, type View } from './library';
+import { arrange, filterCounts, groupByType, parseView, viewHref, type View } from './view';
 
 const everything: View = { type: null, status: null, sort: 'added', reverse: false };
 

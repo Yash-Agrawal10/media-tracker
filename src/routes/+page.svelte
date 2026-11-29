@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import StatusPill from '#lib/components/StatusPill.svelte';
 	import WorkCard from '#lib/components/WorkCard.svelte';
 	import { appName, ratingLabels, statusLabels, workTypePluralLabels } from '#lib/domain.ts';
@@ -8,16 +9,17 @@
 		directionLabels,
 		filterCounts,
 		groupByType,
+		parseView,
 		sortLabels,
 		sorts,
 		viewHref,
 		type Sort
-	} from '#lib/library.ts';
+	} from './view';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	const view = $derived(data.view);
+	const view = $derived(parseView(page.url.searchParams));
 
 	const counts = $derived(filterCounts(data.entries, view));
 	const sections = $derived(groupByType(arrange(data.entries, view)));

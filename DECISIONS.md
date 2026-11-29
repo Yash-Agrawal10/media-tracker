@@ -87,8 +87,8 @@ Each entry has a dated title, then **Context** (what prompted it), **Decision** 
 ## 2026-11-25: Library filtering and sorting
 
 **Context:** The library needed filtering by type and status, and sorting.
-**Decision:** The view lives in the URL (`/?type=book&status=finished&sort=rating`), with unknown values falling back to the default. Filters are plain links. The page loads every entry and filters and sorts them in code, not SQL.
-**Why:** The URL keeps the view across refreshes, the back button and bookmarks, like search. A personal library is small enough to load whole, which also gives the filter counts for free.
+**Decision:** The view lives in the URL (`/?type=book&status=finished&sort=rating`), with unknown values falling back to the default. Filters are plain links. The server loads every entry and nothing else. The page reads the view from the URL itself, and filters and sorts in code, not SQL.
+**Why:** The URL keeps the view across refreshes, the back button and bookmarks, like search. A personal library is small enough to load whole (a few thousand entries at most), which also gives the filter counts for free. Since the server never sees the view, changing it doesn't reload the entries.
 
 ## 2026-11-29: Works are identified by the requested ID
 

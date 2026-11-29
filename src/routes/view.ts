@@ -27,8 +27,11 @@ export const directionLabels: Record<Sort, [string, string]> = {
 /** A null filter shows everything. `reverse` flips the sort's usual direction. */
 export type View = { type: WorkType | null; status: Status | null; sort: Sort; reverse: boolean };
 
-/** Unknown values fall back to the default, so a bad link still shows the library. */
-export function parseView(params: URLSearchParams): View {
+/**
+ * Unknown values fall back to the default, so a bad link still shows the library.
+ * Only reads `params`, so the page's read-only URL works too.
+ */
+export function parseView(params: Pick<URLSearchParams, 'get'>): View {
 	const type = params.get('type');
 	const status = params.get('status');
 	const sort = params.get('sort');
