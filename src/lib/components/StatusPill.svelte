@@ -1,5 +1,5 @@
+<!-- @component An entry's status as a small colored label, e.g. "● Finished". -->
 <script lang="ts">
-	// An entry's status as a small colored label, e.g. "● Finished".
 	import { statusLabels, type Status } from '#lib/domain.ts';
 
 	let { status }: { status: Status } = $props();

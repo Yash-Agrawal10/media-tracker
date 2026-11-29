@@ -4,7 +4,7 @@ import { textField } from '#lib/server/form-data.ts';
 
 export type ParseEntryFormResult = { ok: true; entry: Entry } | { ok: false; message: string };
 
-// Form values are untrusted strings, even with the browser's own checks.
+/** Form values are untrusted strings, even with the browser's own checks. */
 export function parseEntryForm(formData: FormData): ParseEntryFormResult {
 	const status = textField(formData, 'status');
 	const ratingText = textField(formData, 'rating');
@@ -40,8 +40,10 @@ export function parseEntryForm(formData: FormData): ParseEntryFormResult {
 
 const datePattern = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/;
 
-// Date.UTC rolls invalid days over (2024-02-30 becomes March 1), so a changed
-// month or day means the input wasn't a real date.
+/**
+ * Date.UTC rolls invalid days over (2024-02-30 becomes March 1), so a changed
+ * month or day means the input wasn't a real date.
+ */
 function isValidDate(date: string): boolean {
 	const match = datePattern.exec(date);
 	if (!match) return false;

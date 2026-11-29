@@ -1,19 +1,26 @@
+<!--
+@component
+The work page's entry card: adds the work to the library, or edits and
+removes its entry. Posts to the page's add, update and delete actions.
+-->
 <script lang="ts">
-	// The work page's entry card: adds the work to the library, or edits and
-	// removes its entry. Posts to the page's add, update and delete actions.
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { ratingLabels, ratings, statusLabels, statuses, type Entry } from '#lib/domain.ts';
 
-	// `entry` is null when the work isn't tracked. `form` is the last action's result.
 	let {
 		entry,
 		form
-	}: { entry: Entry | null; form: { message?: string; notice?: string } | null } = $props();
+	}: {
+		/** Null when the work isn't tracked. */
+		entry: Entry | null;
+		/** The last action's result. */
+		form: { message?: string; notice?: string } | null;
+	} = $props();
 
-	// A string, since braces in a markup attribute would be read as Svelte expressions.
+	/** A string, since braces in a markup attribute would be read as Svelte expressions. */
 	const datePattern = String.raw`\d{4}(-\d{2}(-\d{2})?)?`;
 
-	// Which form is submitting.
+	/** Which form is submitting. */
 	let pending: 'save' | 'remove' | null = $state(null);
 
 	const onSave: SubmitFunction = () => {
@@ -25,7 +32,7 @@
 		};
 	};
 
-	// NOTE: Needs JavaScript, so before the page has fully loaded, delete won't ask first.
+	/** NOTE: Needs JavaScript, so before the page has fully loaded, delete won't ask first. */
 	const onRemove: SubmitFunction = ({ cancel }) => {
 		if (!confirm('Remove this from your library?')) return cancel();
 		pending = 'remove';

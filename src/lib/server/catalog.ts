@@ -5,24 +5,26 @@ import { musicbrainz } from '#lib/server/sources/musicbrainz.ts';
 import { openlibrary } from '#lib/server/sources/openlibrary.ts';
 import type { SearchQuery, SourceClient } from '#lib/server/sources/types.ts';
 
-// Where new works of each type are searched for.
+/** Where new works of each type are searched for. */
 export const sourceForType: Record<WorkType, Source> = {
 	album: 'musicbrainz',
 	book: 'openlibrary',
 	anime: 'tmdb'
 };
 
-// Sources without a client yet are missing.
-// Eventually partial will be removed.
+/**
+ * Sources without a client yet are missing.
+ * Eventually partial will be removed.
+ */
 const clients: Partial<Record<Source, SourceClient>> = {
 	musicbrainz,
 	openlibrary
 };
 
-// Types that can be searched, i.e. whose source has a client.
+/** Types that can be searched, i.e. whose source has a client. */
 export const supportedTypes = workTypes.filter((type) => clients[sourceForType[type]]);
 
-// Sources whose works can be looked up, i.e. that have a client.
+/** Sources whose works can be looked up, i.e. that have a client. */
 export const supportedSources = sources.filter((source) => clients[source]);
 
 function clientFor(source: Source): SourceClient {

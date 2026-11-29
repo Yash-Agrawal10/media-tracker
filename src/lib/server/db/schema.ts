@@ -9,7 +9,7 @@ import {
 } from 'drizzle-orm/sqlite-core';
 import { ratings, sources, statuses, workTypes, type Creator } from '#lib/domain.ts';
 
-// Values are our own constants, so inlining them into SQL is safe.
+/** Values are our own constants, so inlining them into SQL is safe. */
 function oneOf(column: AnySQLiteColumn, values: readonly string[]): SQL {
 	return sql`${column} in (${sql.raw(values.map((v) => `'${v}'`).join(', '))})`;
 }

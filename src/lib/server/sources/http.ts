@@ -2,16 +2,16 @@
 // headers, and interprets the responses itself.
 
 export type FetcherOptions = {
-	// Minimum time between the starts of two requests.
+	/** Minimum time between the starts of two requests. */
 	minIntervalMs: number;
-	// Retries after a "busy" response before giving up and returning it.
+	/** Retries after a "busy" response before giving up and returning it. */
 	maxRetries: number;
 	headers: Record<string, string>;
 };
 
 const timeoutMs = 10_000;
 
-// Each fetcher has its own rate limit, so one API never waits on another's.
+/** Each fetcher has its own rate limit, so one API never waits on another's. */
 export function createFetcher({ minIntervalMs, maxRetries, headers }: FetcherOptions) {
 	let nextSlot = 0;
 
@@ -38,12 +38,12 @@ export function createFetcher({ minIntervalMs, maxRetries, headers }: FetcherOpt
 	};
 }
 
-// 503 and 429 are the standard "try again later" statuses.
+/** 503 and 429 are the standard "try again later" statuses. */
 function isBusy(status: number): boolean {
 	return status === 503 || status === 429;
 }
 
-// The server's Retry-After (in seconds) if given, else 1s, 2s, 4s, ...
+/** The server's Retry-After (in seconds) if given, else 1s, 2s, 4s, ... */
 function retryDelayMs(response: Response, attempt: number): number {
 	const retryAfter = Number(response.headers.get('Retry-After'));
 	if (response.headers.has('Retry-After') && Number.isFinite(retryAfter) && retryAfter >= 0) {

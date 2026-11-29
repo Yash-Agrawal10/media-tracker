@@ -1,6 +1,6 @@
 import { defineEnvVars } from '@sveltejs/kit/env';
 
-// By default a variable only has to exist. This also rejects an empty value.
+/** By default a variable only has to exist. This also rejects an empty value. */
 function required(value: string | undefined): string {
 	if (!value) throw new Error('Must be set and non-empty');
 	return value;

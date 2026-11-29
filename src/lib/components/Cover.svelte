@@ -1,12 +1,15 @@
+<!--
+@component
+A work's cover, or a "No cover" box when it has none or it fails to load.
+Blank while loading. Its shape depends on the type (square albums, portrait
+books), and without a width it fills its container, e.g. a grid card.
+-->
 <script lang="ts">
-	// A work's cover, or a "No cover" box when it has none or it fails to load.
-	// Blank while loading. Its shape depends on the type (square albums, portrait
-	// books), and without a width it fills its container, e.g. a grid card.
 	import { coverAspect, type WorkType } from '#lib/domain.ts';
 
 	let { url, type, width }: { url: string | null; type: WorkType; width?: number } = $props();
 
-	// Remembers which URL failed, so a new URL (e.g. after navigating) gets a fresh try.
+	/** Remembers which URL failed, so a new URL (e.g. after navigating) gets a fresh try. */
 	let failedUrl: string | null = $state(null);
 </script>
 

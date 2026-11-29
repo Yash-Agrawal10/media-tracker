@@ -6,8 +6,10 @@
 
 	let { data }: PageProps = $props();
 
-	// Follows the URL, but changes as soon as the dropdown does, so the creator
-	// placeholder can say "Artist" or "Author" before searching.
+	/**
+	 * Follows the URL, but changes as soon as the dropdown does, so the creator
+	 * placeholder can say "Artist" or "Author" before searching.
+	 */
 	let type = $derived(data.query.type);
 </script>
 

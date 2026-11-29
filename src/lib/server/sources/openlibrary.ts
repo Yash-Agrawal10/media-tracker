@@ -6,8 +6,10 @@ import { toCandidate, type SourceClient } from './types';
 
 const api = 'https://openlibrary.org';
 
-// Open Library allows 3 requests per second when the User-Agent names the app
-// and a contact (1 per second otherwise). This stays a little under that.
+/**
+ * Open Library allows 3 requests per second when the User-Agent names the app
+ * and a contact (1 per second otherwise). This stays a little under that.
+ */
 const get = createFetcher({
 	minIntervalMs: 400,
 	maxRetries: 3,
@@ -17,11 +19,13 @@ const get = createFetcher({
 	}
 });
 
-// Only the fields we read, since Open Library asks clients not to fetch everything.
+/** Only the fields we read, since Open Library asks clients not to fetch everything. */
 const fields = 'key,title,author_key,author_name,first_publish_year,cover_i';
 
-// Books are Open Library works: a book with all its editions grouped together.
-// IDs look like "OL893414W"; Open Library itself prefixes them with "/works/".
+/**
+ * Books are Open Library works: a book with all its editions grouped together.
+ * IDs look like "OL893414W"; Open Library itself prefixes them with "/works/".
+ */
 const idPattern = /^OL\d+W$/;
 
 export const openlibrary: SourceClient = {
@@ -58,7 +62,7 @@ async function searchDocs(params: URLSearchParams): Promise<unknown[]> {
 	return body.docs;
 }
 
-// Response fields are checked by hand, since the JSON is untrusted.
+/** Response fields are checked by hand, since the JSON is untrusted. */
 function toWork(doc: unknown): Work {
 	if (!isRecord(doc) || typeof doc.key !== 'string' || typeof doc.title !== 'string') {
 		throw unexpected();
@@ -81,8 +85,10 @@ function toWork(doc: unknown): Work {
 	};
 }
 
-// Authors come as two lists in matching order, one of IDs and one of names.
-// Both are missing for works without a known author.
+/**
+ * Authors come as two lists in matching order, one of IDs and one of names.
+ * Both are missing for works without a known author.
+ */
 function toCreators(keys: unknown, names: unknown): Creator[] {
 	if (keys === undefined && names === undefined) return [];
 	if (!Array.isArray(keys) || !Array.isArray(names) || keys.length !== names.length) {
@@ -95,7 +101,7 @@ function toCreators(keys: unknown, names: unknown): Creator[] {
 	});
 }
 
-// The medium size is 180×283.
+/** The medium size is 180×283. */
 function coverUrl(coverId: number): string {
 	return `https://covers.openlibrary.org/b/id/${coverId}-M.jpg`;
 }

@@ -12,7 +12,7 @@ export function findWorkId(source: Source, externalId: string): number | undefin
 	return row?.id;
 }
 
-// Does nothing if the work is already stored
+/** Does nothing if the work is already stored */
 export function insertWork(work: Work): void {
 	db.insert(works)
 		.values(work)

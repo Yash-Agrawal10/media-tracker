@@ -1,6 +1,9 @@
+<!--
+@component
+A work in a grid: cover, title and creators, linking to its page. Anything
+passed as children (e.g. a status pill or year) goes on a line below.
+-->
 <script lang="ts">
-	// A work in a grid: cover, title and creators, linking to its page. Anything
-	// passed as children (e.g. a status pill or year) goes on a line below.
 	import type { Snippet } from 'svelte';
 	import Cover from '#lib/components/Cover.svelte';
 	import type { WorkType } from '#lib/domain.ts';

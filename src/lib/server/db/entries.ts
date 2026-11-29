@@ -23,13 +23,13 @@ export function insertEntry(workId: number, entry: Entry): InsertEntryResult {
 	return { ok: true, id };
 }
 
-// Throws if there's no such entry
+/** Throws if there's no such entry */
 export function updateEntry(id: number, entry: Entry): void {
 	const { changes } = db.update(entries).set(entry).where(eq(entries.id, id)).run();
 	if (changes === 0) throw new Error(`Entry ${id} not found for update`);
 }
 
-// Throws if there's no such entry
+/** Throws if there's no such entry */
 export function deleteEntry(id: number): void {
 	const { changes } = db.delete(entries).where(eq(entries.id, id)).run();
 	if (changes === 0) throw new Error(`Entry ${id} not found for delete`);
@@ -44,7 +44,7 @@ export function findEntryForWork(source: Source, externalId: string) {
 		.get();
 }
 
-// Maps each external ID that's in the library to its entry's status.
+/** Maps each external ID that's in the library to its entry's status. */
 export function findStatuses(source: Source, externalIds: string[]): Map<string, Status> {
 	const rows = db
 		.select({ externalId: works.externalId, status: entries.status })
@@ -55,7 +55,7 @@ export function findStatuses(source: Source, externalIds: string[]): Map<string,
 	return new Map(rows.map((row) => [row.externalId, row.status]));
 }
 
-// Each entry with the work it's about, newest first.
+/** Each entry with the work it's about, newest first. */
 export function listEntries() {
 	return db
 		.select({

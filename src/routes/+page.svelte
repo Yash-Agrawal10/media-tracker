@@ -22,7 +22,7 @@
 	const counts = $derived(filterCounts(data.entries, view));
 	const sections = $derived(groupByType(arrange(data.entries, view)));
 
-	// The options all come from `sorts`, so the value is always a Sort.
+	/** The options all come from `sorts`, so the value is always a Sort. */
 	function changeSort(event: Event & { currentTarget: HTMLSelectElement }) {
 		goto(viewHref({ ...view, sort: event.currentTarget.value as Sort, reverse: false }));
 	}

@@ -15,7 +15,7 @@ export const sortLabels: Record<Sort, string> = {
 	released: 'Released'
 };
 
-// Each sort's usual direction, then its reverse.
+/** Each sort's usual direction, then its reverse. */
 export const directionLabels: Record<Sort, [string, string]> = {
 	added: ['Newest first', 'Oldest first'],
 	rating: ['Best first', 'Worst first'],
@@ -24,10 +24,10 @@ export const directionLabels: Record<Sort, [string, string]> = {
 	released: ['Newest first', 'Oldest first']
 };
 
-// A null filter shows everything. `reverse` flips the sort's usual direction.
+/** A null filter shows everything. `reverse` flips the sort's usual direction. */
 export type View = { type: WorkType | null; status: Status | null; sort: Sort; reverse: boolean };
 
-// Unknown values fall back to the default, so a bad link still shows the library.
+/** Unknown values fall back to the default, so a bad link still shows the library. */
 export function parseView(params: URLSearchParams): View {
 	const type = params.get('type');
 	const status = params.get('status');
@@ -40,7 +40,7 @@ export function parseView(params: URLSearchParams): View {
 	};
 }
 
-// Leaves out defaults, so the plain library stays at "/".
+/** Leaves out defaults, so the plain library stays at "/". */
 export function viewHref(view: View): string {
 	const params = new URLSearchParams();
 	if (view.type) params.set('type', view.type);
@@ -60,7 +60,7 @@ type Arrangeable = {
 	year: number | null;
 };
 
-// Missing values go last whichever the direction
+/** Missing values go last whichever the direction */
 function missingLast<T>(a: T | null, b: T | null, compare: (a: T, b: T) => number): number {
 	if (a === null || b === null) return Number(a === null) - Number(b === null);
 	return compare(a, b);
@@ -68,7 +68,7 @@ function missingLast<T>(a: T | null, b: T | null, compare: (a: T, b: T) => numbe
 
 const rank = (rating: Rating) => ratings.indexOf(rating);
 
-// Each compares in its usual direction, flipped when `dir` is -1.
+/** Each compares in its usual direction, flipped when `dir` is -1. */
 const comparators: Record<Sort, (a: Arrangeable, b: Arrangeable, dir: number) => number> = {
 	// Entries arrive newest first, so keeping their order is enough.
 	added: () => 0,
@@ -85,7 +85,7 @@ function matchesType(entry: { type: WorkType }, view: View): boolean {
 	return !view.type || entry.type === view.type;
 }
 
-// The entries the view shows, in its order. Expects entries newest first.
+/** The entries the view shows, in its order. Expects entries newest first. */
 export function arrange<T extends Arrangeable>(entries: T[], view: View): T[] {
 	const shown = entries.filter(
 		(e) => matchesType(e, view) && (!view.status || e.status === view.status)
@@ -97,9 +97,11 @@ export function arrange<T extends Arrangeable>(entries: T[], view: View): T[] {
 	return shown.sort((a, b) => comparators[view.sort](a, b, dir));
 }
 
-// The numbers on the filter chips. Type counts cover the whole library, and
-// status counts cover the chosen type. Types not in the library are left out,
-// so there are no empty type chips.
+/**
+ * The numbers on the filter chips. Type counts cover the whole library, and
+ * status counts cover the chosen type. Types not in the library are left out,
+ * so there are no empty type chips.
+ */
 export function filterCounts(entries: { type: WorkType; status: Status }[], view: View) {
 	const ofType = entries.filter((e) => matchesType(e, view));
 	return {
@@ -115,8 +117,10 @@ export function filterCounts(entries: { type: WorkType; status: Status }[], view
 	};
 }
 
-// Splits entries into one section per type, in the usual type order, keeping
-// each section's entries in the given order. Types without entries are left out.
+/**
+ * Splits entries into one section per type, in the usual type order, keeping
+ * each section's entries in the given order. Types without entries are left out.
+ */
 export function groupByType<T extends { type: WorkType }>(entries: T[]) {
 	return workTypes
 		.map((type) => ({ type, entries: entries.filter((e) => e.type === type) }))

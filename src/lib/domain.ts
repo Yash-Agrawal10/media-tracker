@@ -13,10 +13,13 @@ export type Source = (typeof sources)[number];
 export type Status = (typeof statuses)[number];
 export type Rating = (typeof ratings)[number];
 
-// The ID is the source's own, so it stays the same if the name changes.
+/**
+ * The ID is the source's own, so it stays the same if the name changes.
+ * No source field, it should always be somehow bundled with a source for now
+*/
 export type Creator = { id: string; name: string };
 
-// A work as sources describe it and the database stores it, without database IDs.
+/** A work as sources describe it and the database stores it, without database IDs. */
 export type Work = {
 	type: WorkType;
 	source: Source;
@@ -27,11 +30,11 @@ export type Work = {
 	coverUrl: string | null;
 };
 
-// What the user records about a work, without database IDs. Null means not set.
+/** What the user records about a work, without database IDs. Null means not set. */
 export type Entry = {
 	status: Status;
 	rating: Rating | null;
-	// Partial ISO date: "2024", "2024-03" or "2024-03-15".
+	/** Partial ISO date: "2024", "2024-03" or "2024-03-15". */
 	date: string | null;
 	notes: string | null;
 };
@@ -47,7 +50,7 @@ export const workTypePluralLabels: Record<WorkType, string> = {
 	book: 'Books',
 	anime: 'Anime'
 };
-// What a work's creators are called, e.g. in the search form.
+/** What a work's creators are called, e.g. in the search form. */
 export const creatorLabels: Record<WorkType, string> = {
 	album: 'Artist',
 	book: 'Author',
@@ -66,7 +69,7 @@ export const ratingLabels: Record<Rating, string> = {
 	disliked: 'Disliked'
 };
 
-// Width divided by height of each type's covers: square albums, portrait books and posters.
+/** Width divided by height of each type's covers: square albums, portrait books and posters. */
 export const coverAspect: Record<WorkType, number> = {
 	album: 1,
 	book: 2 / 3,

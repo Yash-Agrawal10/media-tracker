@@ -25,7 +25,7 @@ export const load: PageServerLoad = async ({ params }) => {
 	return { work, entry };
 };
 
-// Update and delete find the entry from the URL, never from an ID in the form.
+/** Update and delete find the entry from the URL, never from an ID in the form. */
 export const actions: Actions = {
 	add: async ({ params, request }) => {
 		const source = requireSource(params.source);

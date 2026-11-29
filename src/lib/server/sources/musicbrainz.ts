@@ -6,8 +6,10 @@ import { toCandidate, type SourceClient } from './types';
 
 const api = 'https://musicbrainz.org/ws/2';
 
-// MusicBrainz allows about one request per second, often answers 503 when
-// busy, and rejects requests without a contact in the User-Agent.
+/**
+ * MusicBrainz allows about one request per second, often answers 503 when
+ * busy, and rejects requests without a contact in the User-Agent.
+ */
 const get = createFetcher({
 	minIntervalMs: 1000,
 	maxRetries: 3,
@@ -17,11 +19,13 @@ const get = createFetcher({
 	}
 });
 
-// Albums are release groups: an album with all its editions grouped together.
+/** Albums are release groups: an album with all its editions grouped together. */
 const albumTypes = ['Album', 'EP'];
 
-// Covers are hosted by the Cover Art Archive under the same IDs. Not every
-// album has one, so this URL can 404, and pages fall back to a placeholder.
+/**
+ * Covers are hosted by the Cover Art Archive under the same IDs. Not every
+ * album has one, so this URL can 404, and pages fall back to a placeholder.
+ */
 function coverUrl(id: string): string {
 	return `https://coverartarchive.org/release-group/${id}/front-250`;
 }
@@ -61,13 +65,15 @@ async function readJson(response: Response): Promise<unknown> {
 	return response.json();
 }
 
-// Quotes user text for MusicBrainz's search syntax, where characters like
-// ":" and "(" have special meaning.
+/**
+ * Quotes user text for MusicBrainz's search syntax, where characters like
+ * ":" and "(" have special meaning.
+ */
 function phrase(text: string): string {
 	return `"${text.replace(/[\\"]/g, '\\$&')}"`;
 }
 
-// Response fields are checked by hand, since the JSON is untrusted.
+/** Response fields are checked by hand, since the JSON is untrusted. */
 function toWork(group: unknown): Work {
 	if (!isRecord(group) || typeof group.id !== 'string' || typeof group.title !== 'string') {
 		throw unexpected();
@@ -87,7 +93,7 @@ function toWork(group: unknown): Work {
 	};
 }
 
-// Uses each artist's name as credited on the album.
+/** Uses each artist's name as credited on the album. */
 function toCreators(credits: unknown): Creator[] {
 	if (!Array.isArray(credits)) throw unexpected();
 	return credits.map((credit) => {

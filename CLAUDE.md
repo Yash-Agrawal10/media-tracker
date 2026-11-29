@@ -17,6 +17,7 @@ A personal app for tracking the media I consume.
 - Minimal dependencies. Each one must justify itself.
 - No speculative abstractions or features "for later".
 - Comments explain why, not what. Don't overcomment.
+- Comments on declarations and type fields are doc comments (`/** */`, or `<!-- @component -->` atop a Svelte component), so they show on hover. Use `//` inside functions and for file or section notes.
 - Avoid framework magic. I like knowing what code does by reading it.
 
 ## Files

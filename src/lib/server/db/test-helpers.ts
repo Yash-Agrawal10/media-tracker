@@ -11,7 +11,7 @@ import { entries, works } from './schema';
 import type { Work } from '#lib/domain.ts';
 import { findWorkId, insertWork } from './works';
 
-// Builds the real schema from our migrations, and empties the tables before each test.
+/** Builds the real schema from our migrations, and empties the tables before each test. */
 export function useTestDatabase(): void {
 	beforeAll(() => {
 		// Guards against wiping the real database if the mock above is missing.
@@ -38,7 +38,7 @@ export function testWork(overrides: Partial<Work> = {}): Work {
 	};
 }
 
-// Stores a work and returns its database ID.
+/** Stores a work and returns its database ID. */
 export function storeWork(overrides: Partial<Work> = {}): number {
 	const work = testWork(overrides);
 	insertWork(work);

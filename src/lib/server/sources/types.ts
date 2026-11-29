@@ -13,11 +13,11 @@ export type Candidate = {
 
 export type SourceClient = {
 	search(query: SearchQuery): Promise<Candidate[]>;
-	// Undefined when the source has no work with this ID.
+	/** Undefined when the source has no work with this ID. */
 	lookup(externalId: string): Promise<Work | undefined>;
 };
 
-// For sources whose search results have everything a full lookup does.
+/** For sources whose search results have everything a full lookup does. */
 export function toCandidate(work: Work): Candidate {
 	return {
 		source: work.source,
