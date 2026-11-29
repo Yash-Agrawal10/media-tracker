@@ -2,10 +2,7 @@
 	// The work page's entry card: adds the work to the library, or edits and
 	// removes its entry. Posts to the page's add, update and delete actions.
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { ratingLabels, ratings, statusLabels, statuses } from '#lib/domain.ts';
-	import type { Rating, Status } from '#lib/domain.ts';
-
-	type Entry = { status: Status; rating: Rating | null; date: string | null; notes: string | null };
+	import { ratingLabels, ratings, statusLabels, statuses, type Entry } from '#lib/domain.ts';
 
 	// `entry` is null when the work isn't tracked. `form` is the last action's result.
 	let {

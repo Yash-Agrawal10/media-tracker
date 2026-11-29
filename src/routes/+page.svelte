@@ -2,17 +2,12 @@
 	import { goto } from '$app/navigation';
 	import StatusPill from '#lib/components/StatusPill.svelte';
 	import WorkCard from '#lib/components/WorkCard.svelte';
-	import {
-		appName,
-		ratingLabels,
-		statuses,
-		statusLabels,
-		workTypePluralLabels,
-		workTypes
-	} from '#lib/domain.ts';
+	import { appName, ratingLabels, statusLabels, workTypePluralLabels } from '#lib/domain.ts';
 	import {
 		arrange,
 		directionLabels,
+		filterCounts,
+		groupByType,
 		sortLabels,
 		sorts,
 		viewHref,
@@ -24,22 +19,8 @@
 
 	const view = $derived(data.view);
 
-	const typeCounts = $derived(
-		workTypes
-			.map((type) => ({ type, count: data.entries.filter((e) => e.type === type).length }))
-			.filter(({ count }) => count > 0)
-	);
-	const ofType = $derived(data.entries.filter((e) => !view.type || e.type === view.type));
-	const statusCounts = $derived(
-		statuses.map((status) => ({ status, count: ofType.filter((e) => e.status === status).length }))
-	);
-
-	const sections = $derived.by(() => {
-		const shown = arrange(data.entries, view);
-		return workTypes
-			.map((type) => ({ type, entries: shown.filter((e) => e.type === type) }))
-			.filter((section) => section.entries.length > 0);
-	});
+	const counts = $derived(filterCounts(data.entries, view));
+	const sections = $derived(groupByType(arrange(data.entries, view)));
 
 	// The options all come from `sorts`, so the value is always a Sort.
 	function changeSort(event: Event & { currentTarget: HTMLSelectElement }) {
@@ -82,12 +63,12 @@
 {:else}
 	<!-- Plain links, so filtering works before the page has fully loaded. -->
 	<nav class="filters" aria-label="Filters">
-		{#if typeCounts.length > 1}
+		{#if counts.types.length > 1}
 			<div class="chips">
 				<a href={viewHref({ ...view, type: null })} aria-current={!view.type || undefined}>
-					All <span>{data.entries.length}</span>
+					All <span>{counts.all}</span>
 				</a>
-				{#each typeCounts as { type, count } (type)}
+				{#each counts.types as { type, count } (type)}
 					<a href={viewHref({ ...view, type })} aria-current={view.type === type || undefined}>
 						{workTypePluralLabels[type]} <span>{count}</span>
 					</a>
@@ -96,9 +77,9 @@
 		{/if}
 		<div class="chips">
 			<a href={viewHref({ ...view, status: null })} aria-current={!view.status || undefined}>
-				Any status <span>{ofType.length}</span>
+				Any status <span>{counts.anyStatus}</span>
 			</a>
-			{#each statusCounts as { status, count } (status)}
+			{#each counts.statuses as { status, count } (status)}
 				<a href={viewHref({ ...view, status })} aria-current={view.status === status || undefined}>
 					{statusLabels[status]} <span>{count}</span>
 				</a>

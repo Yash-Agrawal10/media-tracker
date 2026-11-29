@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrange, parseView, viewHref, type View } from './library';
+import { arrange, filterCounts, groupByType, parseView, viewHref, type View } from './library';
 
 const everything: View = { type: null, status: null, sort: 'added', reverse: false };
 
@@ -121,5 +121,59 @@ describe('arrange', () => {
 		const list = [...entries];
 		arrange(list, { ...everything, sort: 'title' });
 		expect(list.map((e) => e.title)).toEqual(['Blonde', 'Jade City', 'Kid A', 'Amnesiac']);
+	});
+});
+
+describe('filterCounts', () => {
+	const entries = [
+		{ type: 'album', status: 'finished' },
+		{ type: 'album', status: 'planned' },
+		{ type: 'book', status: 'finished' }
+	] as const;
+	const counts = (view: Partial<View>) => filterCounts([...entries], { ...everything, ...view });
+
+	it('counts everything, each type in the library, and each status', () => {
+		expect(counts({})).toEqual({
+			all: 3,
+			types: [
+				{ type: 'album', count: 2 },
+				{ type: 'book', count: 1 }
+			],
+			anyStatus: 3,
+			statuses: [
+				{ status: 'planned', count: 1 },
+				{ status: 'in_progress', count: 0 },
+				{ status: 'finished', count: 2 },
+				{ status: 'dropped', count: 0 }
+			]
+		});
+	});
+
+	it('counts statuses within the chosen type only', () => {
+		const { anyStatus, statuses } = counts({ type: 'book' });
+		expect(anyStatus).toBe(1);
+		expect(statuses.find((s) => s.status === 'finished')?.count).toBe(1);
+	});
+
+	it('counts types across every status, whichever status is chosen', () => {
+		expect(counts({ status: 'planned' }).types).toEqual(counts({}).types);
+	});
+});
+
+describe('groupByType', () => {
+	it('makes a section per type in the usual order, keeping entry order', () => {
+		const entries = [
+			{ type: 'book', title: 'Dune' },
+			{ type: 'album', title: 'Kid A' },
+			{ type: 'album', title: 'Blonde' }
+		] as const;
+		expect(groupByType([...entries])).toEqual([
+			{ type: 'album', entries: [entries[1], entries[2]] },
+			{ type: 'book', entries: [entries[0]] }
+		]);
+	});
+
+	it('leaves out types without entries', () => {
+		expect(groupByType([])).toEqual([]);
 	});
 });

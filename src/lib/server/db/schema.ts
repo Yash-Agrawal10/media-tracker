@@ -7,9 +7,7 @@ import {
 	uniqueIndex,
 	type AnySQLiteColumn
 } from 'drizzle-orm/sqlite-core';
-import { ratings, sources, statuses, workTypes } from '#lib/domain.ts';
-
-export type Creator = { id: string; name: string };
+import { ratings, sources, statuses, workTypes, type Creator } from '#lib/domain.ts';
 
 // Values are our own constants, so inlining them into SQL is safe.
 function oneOf(column: AnySQLiteColumn, values: readonly string[]): SQL {

@@ -1,18 +1,13 @@
 import { and, desc, eq, getTableColumns, inArray } from 'drizzle-orm';
 import { db } from './client';
 import { entries, works } from './schema';
-import type { Source, Status } from '#lib/domain.ts';
-
-export type EntryInput = Omit<
-	typeof entries.$inferInsert,
-	'id' | 'workId' | 'createdAt' | 'updatedAt'
->;
+import type { Entry, Source, Status } from '#lib/domain.ts';
 
 export type InsertEntryResult =
 	| { ok: true; id: number }
 	| { ok: false; reason: 'already_tracked' };
 
-export function insertEntry(workId: number, entry: EntryInput): InsertEntryResult {
+export function insertEntry(workId: number, entry: Entry): InsertEntryResult {
 	const existing = db
 		.select({ id: entries.id })
 		.from(entries)
@@ -29,7 +24,7 @@ export function insertEntry(workId: number, entry: EntryInput): InsertEntryResul
 }
 
 // Throws if there's no such entry
-export function updateEntry(id: number, entry: EntryInput): void {
+export function updateEntry(id: number, entry: Entry): void {
 	const { changes } = db.update(entries).set(entry).where(eq(entries.id, id)).run();
 	if (changes === 0) throw new Error(`Entry ${id} not found for update`);
 }

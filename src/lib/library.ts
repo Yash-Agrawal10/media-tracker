@@ -81,14 +81,44 @@ const comparators: Record<Sort, (a: Arrangeable, b: Arrangeable, dir: number) =>
 	released: (a, b, dir) => missingLast(a.year, b.year, (x, y) => dir * (y - x))
 };
 
+function matchesType(entry: { type: WorkType }, view: View): boolean {
+	return !view.type || entry.type === view.type;
+}
+
 // The entries the view shows, in its order. Expects entries newest first.
 export function arrange<T extends Arrangeable>(entries: T[], view: View): T[] {
 	const shown = entries.filter(
-		(e) => (!view.type || e.type === view.type) && (!view.status || e.status === view.status)
+		(e) => matchesType(e, view) && (!view.status || e.status === view.status)
 	);
 	// Sorting is stable, so ties keep this order: newest first, or oldest first
 	// when reversed. That also makes reversing "Recently added" work.
 	if (view.reverse) shown.reverse();
 	const dir = view.reverse ? -1 : 1;
 	return shown.sort((a, b) => comparators[view.sort](a, b, dir));
+}
+
+// The numbers on the filter chips. Type counts cover the whole library, and
+// status counts cover the chosen type. Types not in the library are left out,
+// so there are no empty type chips.
+export function filterCounts(entries: { type: WorkType; status: Status }[], view: View) {
+	const ofType = entries.filter((e) => matchesType(e, view));
+	return {
+		all: entries.length,
+		types: workTypes
+			.map((type) => ({ type, count: entries.filter((e) => e.type === type).length }))
+			.filter(({ count }) => count > 0),
+		anyStatus: ofType.length,
+		statuses: statuses.map((status) => ({
+			status,
+			count: ofType.filter((e) => e.status === status).length
+		}))
+	};
+}
+
+// Splits entries into one section per type, in the usual type order, keeping
+// each section's entries in the given order. Types without entries are left out.
+export function groupByType<T extends { type: WorkType }>(entries: T[]) {
+	return workTypes
+		.map((type) => ({ type, entries: entries.filter((e) => e.type === type) }))
+		.filter((section) => section.entries.length > 0);
 }

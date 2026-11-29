@@ -1,9 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { db } from './client';
-import type { Source } from '#lib/domain.ts';
+import type { Source, Work } from '#lib/domain.ts';
 import { works } from './schema';
-
-export type WorkInput = Omit<typeof works.$inferInsert, 'id' | 'createdAt' | 'updatedAt'>;
 
 export function findWorkId(source: Source, externalId: string): number | undefined {
 	const row = db
@@ -15,7 +13,7 @@ export function findWorkId(source: Source, externalId: string): number | undefin
 }
 
 // Does nothing if the work is already stored
-export function insertWork(work: WorkInput): void {
+export function insertWork(work: Work): void {
 	db.insert(works)
 		.values(work)
 		.onConflictDoNothing({ target: [works.source, works.externalId] })

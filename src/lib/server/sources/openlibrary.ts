@@ -1,6 +1,5 @@
 import { API_CONTACT } from '$app/env/private';
-import type { Creator } from '#lib/server/db/schema.ts';
-import type { WorkInput } from '#lib/server/db/works.ts';
+import type { Creator, Work } from '#lib/domain.ts';
 import { isRecord } from '#lib/type-guards.ts';
 import { createFetcher } from './http';
 import { toCandidate, type SourceClient } from './types';
@@ -60,7 +59,7 @@ async function searchDocs(params: URLSearchParams): Promise<unknown[]> {
 }
 
 // Response fields are checked by hand, since the JSON is untrusted.
-function toWork(doc: unknown): WorkInput {
+function toWork(doc: unknown): Work {
 	if (!isRecord(doc) || typeof doc.key !== 'string' || typeof doc.title !== 'string') {
 		throw unexpected();
 	}

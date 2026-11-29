@@ -6,9 +6,9 @@ import {
 	findStatuses,
 	insertEntry,
 	listEntries,
-	updateEntry,
-	type EntryInput
+	updateEntry
 } from './entries';
+import type { Entry } from '#lib/domain.ts';
 import { entries } from './schema';
 import { storeWork, useTestDatabase } from './test-helpers';
 
@@ -19,8 +19,8 @@ afterEach(() => {
 	vi.useRealTimers();
 });
 
-const planned: EntryInput = { status: 'planned', rating: null, date: null, notes: null };
-const finished: EntryInput = { status: 'finished', rating: 'loved', date: '2024-03', notes: 'Great' };
+const planned: Entry = { status: 'planned', rating: null, date: null, notes: null };
+const finished: Entry = { status: 'finished', rating: 'loved', date: '2024-03', notes: 'Great' };
 
 // Timestamps come from the clock, so tests that compare them set it explicitly.
 function setTime(iso: string): void {
@@ -29,7 +29,7 @@ function setTime(iso: string): void {
 }
 
 // Adds an entry that the test expects to succeed, and returns its ID.
-function addEntry(workId: number, entry: EntryInput = planned): number {
+function addEntry(workId: number, entry: Entry = planned): number {
 	const result = insertEntry(workId, entry);
 	if (!result.ok) throw new Error(`Expected insert to succeed, got ${result.reason}`);
 	return result.id;

@@ -1,6 +1,6 @@
 import { LRUCache } from 'lru-cache';
-import { sources, workTypes, type Source, type WorkType } from '#lib/domain.ts';
-import { findWorkId, insertWork, type WorkInput } from '#lib/server/db/works.ts';
+import { sources, workTypes, type Source, type Work, type WorkType } from '#lib/domain.ts';
+import { findWorkId, insertWork } from '#lib/server/db/works.ts';
 import { musicbrainz } from '#lib/server/sources/musicbrainz.ts';
 import { openlibrary } from '#lib/server/sources/openlibrary.ts';
 import type { SearchQuery, SourceClient } from '#lib/server/sources/types.ts';
@@ -35,7 +35,7 @@ export function searchWorks(type: WorkType, query: SearchQuery) {
 	return clientFor(sourceForType[type]).search(query);
 }
 
-const lookupCache = new LRUCache<string, WorkInput, { source: Source; externalId: string }>({
+const lookupCache = new LRUCache<string, Work, { source: Source; externalId: string }>({
 	max: 1000,
 	ttl: 60 * 60 * 1000,
 	fetchMethod: (_key, _stale, { context }) => clientFor(context.source).lookup(context.externalId)

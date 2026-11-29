@@ -23,7 +23,7 @@
 <!-- Cover on the left; details, the entry form and remove stacked on the right. -->
 <div class="layout">
 	<div class="cover">
-		<Cover url={data.work.coverUrl ?? null} type={data.work.type} width={240} />
+		<Cover url={data.work.coverUrl} type={data.work.type} width={240} />
 	</div>
 
 	<div class="content">
