@@ -1,6 +1,6 @@
 import { isHttpError } from '@sveltejs/kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { findEntryForWork, insertEntry } from '#lib/server/db/entries.ts';
+import { findEntry, insertEntry } from '#lib/server/db/entries.ts';
 import { storeWork, testWork, useTestDatabase } from '#lib/server/db/test-helpers.ts';
 import type { SourceClient } from '#lib/server/sources/types.ts';
 import { actions, load } from './+page.server';
@@ -79,6 +79,33 @@ describe('load', () => {
 	});
 });
 
+describe('add', () => {
+	it('stores the work from its source and adds the entry', async () => {
+		albums.lookup.mockResolvedValue(testWork({ externalId: 'add-1', title: 'Kid A' }));
+
+		expect(await post('add', 'add-1', {})).toEqual({ notice: 'Added to your library.' });
+		expect(findEntry('musicbrainz', 'add-1')).toMatchObject({
+			status: 'planned',
+			work: { externalId: 'add-1', title: 'Kid A' }
+		});
+	});
+
+	it('refreshes a work that was stored before, e.g. tracked and then removed', async () => {
+		storeWork({ externalId: 'add-2', title: 'Old title' });
+		albums.lookup.mockResolvedValue(testWork({ externalId: 'add-2', title: 'New title' }));
+
+		await post('add', 'add-2', {});
+		expect(findEntry('musicbrainz', 'add-2')?.work.title).toBe('New title');
+	});
+
+	it('is a 404 when the source has no such work, storing nothing', async () => {
+		albums.lookup.mockResolvedValue(undefined);
+
+		expect(await post('add', 'add-3', {})).toMatchObject({ status: 404 });
+		expect(findEntry('musicbrainz', 'add-3')).toBeUndefined();
+	});
+});
+
 // The bug this guards against: the page found the entry by one ID and the
 // actions by another, so saving failed after a source merged the work.
 describe('actions, when the source answers with another ID', () => {
@@ -88,7 +115,7 @@ describe('actions, when the source answers with another ID', () => {
 
 	it('adds the entry under the URL’s ID', async () => {
 		expect(await post('add', 'action-old', {})).toEqual({ notice: 'Added to your library.' });
-		expect(findEntryForWork('musicbrainz', 'action-old')).toBeDefined();
+		expect(findEntry('musicbrainz', 'action-old')?.work.externalId).toBe('action-old');
 	});
 
 	it('refuses to add a work that is already tracked', async () => {
@@ -104,6 +131,6 @@ describe('actions, when the source answers with another ID', () => {
 		insertEntry(storeWork({ externalId: 'action-old' }), planned);
 
 		expect(await post('update', 'action-old', { status: 'finished' })).toEqual({ notice: 'Saved.' });
-		expect(findEntryForWork('musicbrainz', 'action-old')?.status).toBe('finished');
+		expect(findEntry('musicbrainz', 'action-old')?.status).toBe('finished');
 	});
 });

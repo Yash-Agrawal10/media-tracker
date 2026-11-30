@@ -1,7 +1,6 @@
 import { LRUCache } from 'lru-cache';
 import { sources, workTypes, type Source, type WorkType } from '#lib/domain.ts';
 import type { WorkFields } from '#lib/server/db/schema.ts';
-import { findWorkId, insertWork } from '#lib/server/db/works.ts';
 import { musicbrainz } from '#lib/server/sources/musicbrainz.ts';
 import { openlibrary } from '#lib/server/sources/openlibrary.ts';
 import type { SearchQuery, SourceClient } from '#lib/server/sources/types.ts';
@@ -48,18 +47,4 @@ export async function lookupWork(source: Source, externalId: string) {
 	const work = await lookupCache.fetch(`${source}/${externalId}`, { context: { source, externalId } });
 	// Use requested ID instead of returned ID on merges. See TODO for details
 	return work && { ...work, externalId };
-}
-
-export type EnsureWorkResult = { ok: true; id: number } | { ok: false; reason: 'not_found' };
-
-export async function ensureWork(source: Source, externalId: string): Promise<EnsureWorkResult> {
-	const existingId = findWorkId(source, externalId);
-	if (existingId !== undefined) return { ok: true, id: existingId };
-
-	const work = await lookupWork(source, externalId);
-	if (!work) return { ok: false, reason: 'not_found' };
-
-	const storedId = findWorkId(source, externalId);
-	if (storedId !== undefined) return { ok: true, id: storedId };
-	return { ok: true, id: insertWork(work) };
 }

@@ -91,7 +91,7 @@ describe('search', () => {
 		expect(sentUrl().searchParams.get('author')).toBe('herbert');
 	});
 
-	it('returns each result as a candidate', async () => {
+	it('returns each result as a search result', async () => {
 		respondWithDocs(doc());
 
 		expect(await openlibrary.search({ title: 'dune' })).toEqual([

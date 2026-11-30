@@ -2,10 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { db } from './client';
 import {
 	deleteEntry,
-	findEntryForWork,
-	findStatuses,
+	findEntries,
+	findEntry,
 	insertEntry,
-	listEntriesWithWorks,
+	listEntries,
 	updateEntry
 } from './entries';
 import type { EntryFields } from './schema';
@@ -47,34 +47,35 @@ describe('insertEntry', () => {
 	});
 });
 
-describe('findEntryForWork', () => {
-	it('finds the entry by the work’s source and external ID', () => {
+describe('findEntry', () => {
+	it('finds the entry by the work’s source and external ID, with the work', () => {
 		const workId = storeWork({ externalId: 'kid-a' });
 		const id = insertEntry(workId, finished);
 
-		expect(findEntryForWork('musicbrainz', 'kid-a')).toEqual({
+		expect(findEntry('musicbrainz', 'kid-a')).toEqual({
 			id,
 			workId,
 			...finished,
 			createdAt: expect.any(String),
-			updatedAt: expect.any(String)
+			updatedAt: expect.any(String),
+			work: expect.objectContaining({ id: workId, externalId: 'kid-a' })
 		});
 	});
 
 	it('returns undefined when the work is stored but not tracked', () => {
 		storeWork({ externalId: 'kid-a' });
-		expect(findEntryForWork('musicbrainz', 'kid-a')).toBeUndefined();
+		expect(findEntry('musicbrainz', 'kid-a')).toBeUndefined();
 	});
 
 	it('returns undefined when the work is not stored', () => {
-		expect(findEntryForWork('musicbrainz', 'missing')).toBeUndefined();
+		expect(findEntry('musicbrainz', 'missing')).toBeUndefined();
 	});
 
 	it('returns only the matching work’s entry', () => {
 		insertEntry(storeWork({ externalId: 'a' }), planned);
 		insertEntry(storeWork({ externalId: 'b' }), finished);
 
-		expect(findEntryForWork('musicbrainz', 'b')?.status).toBe('finished');
+		expect(findEntry('musicbrainz', 'b')?.status).toBe('finished');
 	});
 });
 
@@ -119,7 +120,7 @@ describe('deleteEntry', () => {
 		deleteEntry(insertEntry(workId, planned));
 
 		expect(db.select().from(entries).all()).toEqual([]);
-		expect(findEntryForWork('musicbrainz', 'kid-a')).toBeUndefined();
+		expect(findEntry('musicbrainz', 'kid-a')).toBeUndefined();
 	});
 
 	it('throws for an entry that does not exist', () => {
@@ -127,16 +128,18 @@ describe('deleteEntry', () => {
 	});
 });
 
-describe('findStatuses', () => {
-	it('returns the status of each tracked work', () => {
-		insertEntry(storeWork({ externalId: 'a' }), planned);
+describe('findEntries', () => {
+	const externalIds = (found: { work: { externalId: string } }[]) =>
+		found.map((e) => e.work.externalId).sort();
+
+	it('returns each tracked work’s entry, with the work', () => {
+		const a = insertEntry(storeWork({ externalId: 'a' }), planned);
 		insertEntry(storeWork({ externalId: 'b' }), finished);
 
-		expect(findStatuses('musicbrainz', ['a', 'b'])).toEqual(
-			new Map([
-				['a', 'planned'],
-				['b', 'finished']
-			])
+		const found = findEntries('musicbrainz', ['a', 'b']);
+		expect(externalIds(found)).toEqual(['a', 'b']);
+		expect(found.find((e) => e.work.externalId === 'a')).toEqual(
+			listEntries().find((e) => e.id === a)
 		);
 	});
 
@@ -145,26 +148,25 @@ describe('findStatuses', () => {
 		storeWork({ externalId: 'stored' });
 		insertEntry(storeWork({ externalId: 'other' }), planned);
 
-		expect(findStatuses('musicbrainz', ['tracked', 'stored', 'missing'])).toEqual(
-			new Map([['tracked', 'planned']])
-		);
+		const found = findEntries('musicbrainz', ['tracked', 'stored', 'missing']);
+		expect(externalIds(found)).toEqual(['tracked']);
 	});
 
 	it('matches only the given source', () => {
 		insertEntry(storeWork({ type: 'book', source: 'openlibrary', externalId: 'a' }), planned);
-		expect(findStatuses('musicbrainz', ['a'])).toEqual(new Map());
+		expect(findEntries('musicbrainz', ['a'])).toEqual([]);
 	});
 
 	it('handles an empty list', () => {
 		insertEntry(storeWork(), planned);
-		expect(findStatuses('musicbrainz', [])).toEqual(new Map());
+		expect(findEntries('musicbrainz', [])).toEqual([]);
 	});
 });
 
-describe('listEntriesWithWorks', () => {
+describe('listEntries', () => {
 	it('returns nothing when nothing is tracked', () => {
 		storeWork();
-		expect(listEntriesWithWorks()).toEqual([]);
+		expect(listEntries()).toEqual([]);
 	});
 
 	it('includes the work each entry is about', () => {
@@ -172,7 +174,7 @@ describe('listEntriesWithWorks', () => {
 		const workId = storeWork({ externalId: 'kid-a', title: 'Kid A', coverUrl });
 		const id = insertEntry(workId, finished);
 
-		expect(listEntriesWithWorks()).toEqual([
+		expect(listEntries()).toEqual([
 			{
 				id,
 				workId,
@@ -203,6 +205,6 @@ describe('listEntriesWithWorks', () => {
 		setTime('2026-01-03T00:00:00.000Z');
 		insertEntry(storeWork({ externalId: 'third', title: 'Third' }), planned);
 
-		expect(listEntriesWithWorks().map((e) => e.work.title)).toEqual(['Third', 'Second', 'First']);
+		expect(listEntries().map((e) => e.work.title)).toEqual(['Third', 'Second', 'First']);
 	});
 });

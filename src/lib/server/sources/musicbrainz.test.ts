@@ -81,7 +81,7 @@ describe('search', () => {
 		expect(sentQuery()).toMatch(/^releasegroup:"say \\"hi\\" \\\\ now" AND/);
 	});
 
-	it('returns each result as a candidate', async () => {
+	it('returns each result as a search result', async () => {
 		respond({ 'release-groups': [releaseGroup()] });
 
 		expect(await musicbrainz.search({ title: 'kid a' })).toEqual([

@@ -20,7 +20,7 @@ Planned and deferred work, roughly in priority order within each section.
 - Follow Open Library redirects for merged works, instead of treating old IDs as not found.
 - Choose a policy for works a source has merged into another. For now works keep the ID they were requested by, so stored IDs can go stale, and the same work can be tracked twice (search links to the new ID). Ideas: move stored works to the new ID, and when both IDs are tracked, ask on the work page which entry to keep. Open Library merges need its redirects followed first.
 - Retry network errors like connection resets in the fetcher, not just busy responses. Open Library had a short burst of them.
-- Consider having `insertEntry`, `updateEntry` and `insertWork` write only their own fields (an allowlist). A whole stored row passed in, e.g. `updateEntry(id, { ...entry, status })`, type-checks and would write its old `updatedAt` back, so the timestamp wouldn't change. Nothing does this today.
+- Consider having `insertEntry`, `updateEntry` and `upsertWork` write only their own fields (an allowlist). A whole stored row passed in, e.g. `updateEntry(id, { ...entry, status })`, type-checks and would write its old `updatedAt` back, so the timestamp wouldn't change. Nothing does this today.
 
 ## Later
 

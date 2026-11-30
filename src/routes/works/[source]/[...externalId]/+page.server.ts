@@ -1,13 +1,9 @@
 import { error, fail } from '@sveltejs/kit';
 import type { Source } from '#lib/domain.ts';
 import { isOneOf } from '#lib/type-guards.ts';
-import { ensureWork, lookupWork, supportedSources } from '#lib/server/catalog.ts';
-import {
-	deleteEntry,
-	findEntryForWork,
-	insertEntry,
-	updateEntry
-} from '#lib/server/db/entries.ts';
+import { lookupWork, supportedSources } from '#lib/server/catalog.ts';
+import { deleteEntry, findEntry, insertEntry, updateEntry } from '#lib/server/db/entries.ts';
+import { upsertWork } from '#lib/server/db/works.ts';
 import { parseEntryForm } from '#lib/server/entry-form.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -21,7 +17,7 @@ export const load: PageServerLoad = async ({ params }) => {
 	const work = await lookupWork(source, params.externalId);
 	if (!work) error(404, 'Work not found');
 
-	const entry = findEntryForWork(source, params.externalId) ?? null;
+	const entry = findEntry(source, params.externalId) ?? null;
 	return { work, entry };
 };
 
@@ -33,13 +29,14 @@ export const actions: Actions = {
 		const parsed = parseEntryForm(await request.formData());
 		if (!parsed.ok) return fail(400, { message: parsed.message });
 
-		const work = await ensureWork(source, params.externalId);
-		if (!work.ok) return fail(404, { message: 'Work not found.' });
+		const work = await lookupWork(source, params.externalId);
+		if (!work) return fail(404, { message: 'Work not found.' });
 
-		if (findEntryForWork(source, params.externalId)) {
+		const workId = upsertWork(work);
+		if (findEntry(source, params.externalId)) {
 			return fail(409, { message: 'Already in your library.' });
 		}
-		insertEntry(work.id, parsed.entry);
+		insertEntry(workId, parsed.entry);
 
 		return { notice: 'Added to your library.' };
 	},
@@ -50,7 +47,7 @@ export const actions: Actions = {
 		const parsed = parseEntryForm(await request.formData());
 		if (!parsed.ok) return fail(400, { message: parsed.message });
 
-		const entry = findEntryForWork(source, params.externalId);
+		const entry = findEntry(source, params.externalId);
 		if (!entry) return fail(404, { message: 'Not in your library.' });
 
 		updateEntry(entry.id, parsed.entry);
@@ -58,7 +55,7 @@ export const actions: Actions = {
 	},
 
 	delete: async ({ params }) => {
-		const entry = findEntryForWork(requireSource(params.source), params.externalId);
+		const entry = findEntry(requireSource(params.source), params.externalId);
 		if (!entry) return fail(404, { message: 'Not in your library.' });
 
 		deleteEntry(entry.id);

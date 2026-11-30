@@ -66,8 +66,8 @@
 					creators={result.creators.join(', ')}
 					coverUrl={result.coverUrl}
 				>
-					{#if result.status}
-						<StatusPill status={result.status} />
+					{#if result.entry}
+						<StatusPill status={result.entry.status} />
 					{/if}
 					{#if result.year}
 						<span>{result.year}</span>

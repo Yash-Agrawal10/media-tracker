@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { isOneOf } from '#lib/type-guards.ts';
 import { searchWorks, sourceForType, supportedTypes } from '#lib/server/catalog.ts';
-import { findStatuses } from '#lib/server/db/entries.ts';
+import { findEntries } from '#lib/server/db/entries.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url }) => {
@@ -18,9 +18,12 @@ export const load: PageServerLoad = async ({ url }) => {
 	const found =
 		typeParam && title ? await searchWorks(type, { title, creator: creator || undefined }) : null;
 
-	// Marks results already in the library with their status.
-	const statuses = findStatuses(sourceForType[type], found?.map((r) => r.externalId) ?? []);
-	const results = found?.map((r) => ({ ...r, status: statuses.get(r.externalId) ?? null })) ?? null;
+	const tracked = findEntries(sourceForType[type], found?.map((r) => r.externalId) ?? []);
+	const results =
+		found?.map((result) => ({
+			...result,
+			entry: tracked.find((e) => e.work.externalId === result.externalId) ?? null
+		})) ?? null;
 
 	return { types: supportedTypes, query: { type, title, creator }, results };
 };

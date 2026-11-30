@@ -1,41 +1,43 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { db } from './client';
 import { works } from './schema';
 import { testWork, useTestDatabase } from './test-helpers';
-import { findWorkId, insertWork } from './works';
+import { upsertWork } from './works';
 
 vi.mock('$app/env/private', () => ({ DATABASE_URL: ':memory:' }));
 useTestDatabase();
 
-describe('insertWork', () => {
-	it('stores the work and returns its ID', () => {
-		const id = insertWork(testWork());
+afterEach(() => {
+	vi.useRealTimers();
+});
+
+describe('upsertWork', () => {
+	it('stores a new work and returns its ID', () => {
+		const id = upsertWork(testWork());
 		expect(db.select().from(works).all()).toEqual([expect.objectContaining({ ...testWork(), id })]);
 	});
 
-	it('throws if the work is already stored, keeping the original', () => {
-		insertWork(testWork({ title: 'Original' }));
+	it('refreshes a stored work, keeping its ID and when it was first stored', () => {
+		vi.useFakeTimers({ toFake: ['Date'] });
+		vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'));
+		const id = upsertWork(testWork({ title: 'Original' }));
+		vi.setSystemTime(new Date('2026-01-02T00:00:00.000Z'));
 
-		expect(() => insertWork(testWork({ title: 'Changed' }))).toThrow();
-		expect(db.select().from(works).all()).toEqual([expect.objectContaining({ title: 'Original' })]);
-	});
-});
-
-describe('findWorkId', () => {
-	it('finds a stored work by source and external ID', () => {
-		insertWork(testWork({ externalId: 'a' }));
-		insertWork(testWork({ externalId: 'b' }));
-
-		const [b] = db.select().from(works).all().filter((w) => w.externalId === 'b');
-		expect(findWorkId('musicbrainz', 'b')).toBe(b.id);
-	});
-
-	it('returns undefined when no such work is stored', () => {
-		expect(findWorkId('musicbrainz', 'missing')).toBeUndefined();
+		expect(upsertWork(testWork({ title: 'Renamed' }))).toBe(id);
+		expect(db.select().from(works).all()).toEqual([
+			expect.objectContaining({
+				id,
+				title: 'Renamed',
+				createdAt: '2026-01-01T00:00:00.000Z',
+				updatedAt: '2026-01-02T00:00:00.000Z'
+			})
+		]);
 	});
 
-	it('does not match the same external ID from another source', () => {
-		insertWork(testWork({ source: 'musicbrainz', externalId: '1' }));
-		expect(findWorkId('tmdb', '1')).toBeUndefined();
+	it('keeps works with the same external ID from different sources apart', () => {
+		const album = upsertWork(testWork({ source: 'musicbrainz', externalId: '1' }));
+		const book = upsertWork(testWork({ type: 'book', source: 'openlibrary', externalId: '1' }));
+		expect(book).not.toBe(album);
+		expect(db.select().from(works).all()).toHaveLength(2);
 	});
 });

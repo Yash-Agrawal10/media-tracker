@@ -1,10 +1,12 @@
 import { and, desc, eq, getTableColumns, inArray } from 'drizzle-orm';
 import { db } from './client';
 import { entries, works, type Entry, type EntryFields, type Work } from './schema';
-import type { Source, Status } from '#lib/domain.ts';
+import type { Source } from '#lib/domain.ts';
 
-/** An entry together with the work it's about. */
+/** An entry together with the work it's about. Every entry read returns these. */
 export type EntryWithWork = Entry & { work: Work };
+/** What to select for an `EntryWithWork`, joining entries to works. */
+const entryWithWork = { ...getTableColumns(entries), work: getTableColumns(works) };
 
 /** Returns the new entry's ID. Throws if the work already has an entry. */
 export function insertEntry(workId: number, fields: EntryFields): number {
@@ -28,30 +30,25 @@ export function deleteEntry(id: number): void {
 	if (changes === 0) throw new Error(`Entry ${id} not found for delete`);
 }
 
-export function findEntryForWork(source: Source, externalId: string): Entry | undefined {
-	return db
-		.select(getTableColumns(entries))
-		.from(entries)
-		.innerJoin(works, eq(entries.workId, works.id))
-		.where(and(eq(works.source, source), eq(works.externalId, externalId)))
-		.get();
+/** The entry for the work, if it's in the library. */
+export function findEntry(source: Source, externalId: string): EntryWithWork | undefined {
+	return findEntries(source, [externalId])[0];
 }
 
-/** Maps each external ID that's in the library to its entry's status. */
-export function findStatuses(source: Source, externalIds: string[]): Map<string, Status> {
-	const rows = db
-		.select({ externalId: works.externalId, status: entries.status })
+/** The entries for whichever of these works are in the library, in one query. */
+export function findEntries(source: Source, externalIds: string[]): EntryWithWork[] {
+	return db
+		.select(entryWithWork)
 		.from(entries)
 		.innerJoin(works, eq(entries.workId, works.id))
 		.where(and(eq(works.source, source), inArray(works.externalId, externalIds)))
 		.all();
-	return new Map(rows.map((row) => [row.externalId, row.status]));
 }
 
-/** Each entry with the work it's about, newest first. */
-export function listEntriesWithWorks(): EntryWithWork[] {
+/** Every entry, newest first. */
+export function listEntries(): EntryWithWork[] {
 	return db
-		.select({ ...getTableColumns(entries), work: getTableColumns(works) })
+		.select(entryWithWork)
 		.from(entries)
 		.innerJoin(works, eq(entries.workId, works.id))
 		.orderBy(desc(entries.createdAt))

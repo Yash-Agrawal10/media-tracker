@@ -2,7 +2,7 @@ import { API_CONTACT } from '$app/env/private';
 import type { Creator, WorkFields } from '#lib/server/db/schema.ts';
 import { isRecord } from '#lib/type-guards.ts';
 import { createFetcher } from './http';
-import { toCandidate, type SourceClient } from './types';
+import { toSearchResult, type SourceClient } from './types';
 
 const api = 'https://musicbrainz.org/ws/2';
 
@@ -40,7 +40,7 @@ export const musicbrainz: SourceClient = {
 
 		const body = await readJson(await get(`${api}/release-group?${params}`));
 		if (!isRecord(body) || !Array.isArray(body['release-groups'])) throw unexpected();
-		return body['release-groups'].map((group) => toCandidate(toWork(group)));
+		return body['release-groups'].map((group) => toSearchResult(toWork(group)));
 	},
 
 	async lookup(externalId) {

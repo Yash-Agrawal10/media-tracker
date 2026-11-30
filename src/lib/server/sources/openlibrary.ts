@@ -2,7 +2,7 @@ import { API_CONTACT } from '$app/env/private';
 import type { Creator, WorkFields } from '#lib/server/db/schema.ts';
 import { isRecord } from '#lib/type-guards.ts';
 import { createFetcher } from './http';
-import { toCandidate, type SourceClient } from './types';
+import { toSearchResult, type SourceClient } from './types';
 
 const api = 'https://openlibrary.org';
 
@@ -33,7 +33,7 @@ export const openlibrary: SourceClient = {
 		const params = new URLSearchParams({ title, fields, limit: '20' });
 		if (creator) params.set('author', creator);
 
-		return (await searchDocs(params)).map((doc) => toCandidate(toWork(doc)));
+		return (await searchDocs(params)).map((doc) => toSearchResult(toWork(doc)));
 	},
 
 	// Uses search rather than the works API, whose responses have author IDs but
