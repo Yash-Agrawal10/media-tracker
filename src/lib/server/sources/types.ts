@@ -16,10 +16,17 @@ export type SearchResult = {
 	coverUrl: string | null;
 };
 
+/**
+ * A work as a lookup returns it: everything but its ID. A work keeps the ID it
+ * was requested by, even if the source now uses another (see `lookupWork`).
+ * At least the stored fields; a source that knows more adds them here.
+ */
+export type LookupResult = Omit<WorkFields, 'externalId'>;
+
 export type SourceClient = {
 	search(query: SearchQuery): Promise<SearchResult[]>;
 	/** Undefined when the source has no work with this ID. */
-	lookup(externalId: string): Promise<WorkFields | undefined>;
+	lookup(externalId: string): Promise<LookupResult | undefined>;
 };
 
 /** For sources whose search results have everything a full lookup does. */
@@ -29,6 +36,17 @@ export function toSearchResult(work: WorkFields): SearchResult {
 		externalId: work.externalId,
 		title: work.title,
 		creators: work.creators.map((c) => c.name),
+		year: work.year,
+		coverUrl: work.coverUrl
+	};
+}
+
+export function toLookupResult(work: WorkFields): LookupResult {
+	return {
+		type: work.type,
+		source: work.source,
+		title: work.title,
+		creators: work.creators,
 		year: work.year,
 		coverUrl: work.coverUrl
 	};

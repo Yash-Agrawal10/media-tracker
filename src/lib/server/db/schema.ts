@@ -15,7 +15,10 @@ import { ratings, sources, statuses, workTypes } from '#lib/domain.ts';
  */
 export type Creator = { id: string; name: string };
 
-/** Values are our own constants, so inlining them into SQL is safe. */
+/**
+ * A CHECK condition that the column is one of the values, e.g. `"status" in ('planned', ...)`.
+ * Values are our own constants, so inlining them into SQL is safe.
+ */
 function oneOf(column: AnySQLiteColumn, values: readonly string[]): SQL {
 	return sql`${column} in (${sql.raw(values.map((v) => `'${v}'`).join(', '))})`;
 }

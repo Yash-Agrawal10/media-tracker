@@ -118,7 +118,6 @@ describe('lookup', () => {
 		expect(await musicbrainz.lookup(kidAId)).toEqual({
 			type: 'album',
 			source: 'musicbrainz',
-			externalId: kidAId,
 			title: 'Kid A',
 			creators: [{ id: 'artist-1', name: 'Radiohead' }],
 			year: 2000,
@@ -126,11 +125,9 @@ describe('lookup', () => {
 		});
 	});
 
-	it('uses the ID MusicBrainz returns, which can differ for merged releases', async () => {
-		const newId = '11111111-2222-4333-8444-555555555555';
-		respond(releaseGroup({ id: newId }));
-
-		expect((await musicbrainz.lookup(kidAId))?.externalId).toBe(newId);
+	it('leaves out the ID, even when MusicBrainz answers with another for a merged release', async () => {
+		respond(releaseGroup({ id: '11111111-2222-4333-8444-555555555555' }));
+		expect(await musicbrainz.lookup(kidAId)).not.toHaveProperty('externalId');
 	});
 
 	it('builds the cover URL from the returned ID', async () => {

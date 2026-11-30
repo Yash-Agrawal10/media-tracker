@@ -53,7 +53,6 @@ function sentUrl(): URL {
 const duneWork = {
 	type: 'book',
 	source: 'openlibrary',
-	externalId: duneId,
 	title: 'Dune',
 	creators: [{ id: 'OL79034A', name: 'Frank Herbert' }],
 	year: 1965,

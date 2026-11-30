@@ -2,7 +2,7 @@ import { API_CONTACT } from '$app/env/private';
 import type { Creator, WorkFields } from '#lib/server/db/schema.ts';
 import { isRecord } from '#lib/type-guards.ts';
 import { createFetcher } from './http';
-import { toSearchResult, type SourceClient } from './types';
+import { toLookupResult, toSearchResult, type SourceClient } from './types';
 
 const api = 'https://musicbrainz.org/ws/2';
 
@@ -40,7 +40,7 @@ export const musicbrainz: SourceClient = {
 
 		const body = await readJson(await get(`${api}/release-group?${params}`));
 		if (!isRecord(body) || !Array.isArray(body['release-groups'])) throw unexpected();
-		return body['release-groups'].map((group) => toSearchResult(toWork(group)));
+		return body['release-groups'].map((group) => toSearchResult(toWorkFields(group)));
 	},
 
 	async lookup(externalId) {
@@ -53,7 +53,7 @@ export const musicbrainz: SourceClient = {
 		const body = await readJson(response);
 		// Exists, but isn't something we treat as an album (e.g. a single).
 		if (isRecord(body) && !albumTypes.includes(String(body['primary-type']))) return undefined;
-		return toWork(body);
+		return toLookupResult(toWorkFields(body));
 	}
 };
 
@@ -74,7 +74,7 @@ function phrase(text: string): string {
 }
 
 /** Response fields are checked by hand, since the JSON is untrusted. */
-function toWork(group: unknown): WorkFields {
+function toWorkFields(group: unknown): WorkFields {
 	if (!isRecord(group) || typeof group.id !== 'string' || typeof group.title !== 'string') {
 		throw unexpected();
 	}

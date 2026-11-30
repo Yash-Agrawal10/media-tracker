@@ -2,7 +2,7 @@ import { API_CONTACT } from '$app/env/private';
 import type { Creator, WorkFields } from '#lib/server/db/schema.ts';
 import { isRecord } from '#lib/type-guards.ts';
 import { createFetcher } from './http';
-import { toSearchResult, type SourceClient } from './types';
+import { toLookupResult, toSearchResult, type SourceClient } from './types';
 
 const api = 'https://openlibrary.org';
 
@@ -33,7 +33,7 @@ export const openlibrary: SourceClient = {
 		const params = new URLSearchParams({ title, fields, limit: '20' });
 		if (creator) params.set('author', creator);
 
-		return (await searchDocs(params)).map((doc) => toSearchResult(toWork(doc)));
+		return (await searchDocs(params)).map((doc) => toSearchResult(toWorkFields(doc)));
 	},
 
 	// Uses search rather than the works API, whose responses have author IDs but
@@ -47,9 +47,9 @@ export const openlibrary: SourceClient = {
 		if (doc === undefined) return undefined;
 
 		// Keys match exactly today, but since that's undocumented, never return a different work.
-		const work = toWork(doc);
+		const work = toWorkFields(doc);
 		if (work.externalId !== externalId) throw unexpected();
-		return work;
+		return toLookupResult(work);
 	}
 };
 
@@ -63,7 +63,7 @@ async function searchDocs(params: URLSearchParams): Promise<unknown[]> {
 }
 
 /** Response fields are checked by hand, since the JSON is untrusted. */
-function toWork(doc: unknown): WorkFields {
+function toWorkFields(doc: unknown): WorkFields {
 	if (!isRecord(doc) || typeof doc.key !== 'string' || typeof doc.title !== 'string') {
 		throw unexpected();
 	}

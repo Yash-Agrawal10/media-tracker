@@ -8,7 +8,7 @@ export type EntryWithWork = Entry & { work: Work };
 /** What to select for an `EntryWithWork`, joining entries to works. */
 const entryWithWork = { ...getTableColumns(entries), work: getTableColumns(works) };
 
-function workIdOf(source: Source, externalId: string) {
+function workIdQuery(source: Source, externalId: string) {
 	return db
 		.select({ id: works.id })
 		.from(works)
@@ -26,7 +26,7 @@ export function insertEntry(
 ): number | undefined {
 	return db
 		.insert(entries)
-		.values({ ...fields, workId: sql`(${workIdOf(source, externalId)})` })
+		.values({ ...fields, workId: sql`(${workIdQuery(source, externalId)})` })
 		.onConflictDoNothing({ target: entries.workId })
 		.returning({ id: entries.id })
 		.get()?.id;
@@ -38,7 +38,7 @@ export function updateEntry(source: Source, externalId: string, fields: EntryFie
 		db
 			.update(entries)
 			.set(fields)
-			.where(inArray(entries.workId, workIdOf(source, externalId)))
+			.where(inArray(entries.workId, workIdQuery(source, externalId)))
 			.run().changes > 0
 	);
 }
@@ -48,7 +48,7 @@ export function deleteEntry(source: Source, externalId: string): boolean {
 	return (
 		db
 			.delete(entries)
-			.where(inArray(entries.workId, workIdOf(source, externalId)))
+			.where(inArray(entries.workId, workIdQuery(source, externalId)))
 			.run().changes > 0
 	);
 }
