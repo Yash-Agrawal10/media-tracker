@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { insertEntry } from '#lib/server/db/entries.ts';
-import { storeWork, testWork, useTestDatabase } from '#lib/server/db/test-helpers.ts';
+import { storeEntry, storeWork, testWork, useTestDatabase } from '#lib/server/db/test-helpers.ts';
 import { toSearchResult, type SourceClient } from '#lib/server/sources/types.ts';
 import { load } from './+page.server';
 
@@ -32,12 +31,8 @@ describe('load', () => {
 
 	it('attaches the entry of results already in the library', async () => {
 		const tracked = testWork({ externalId: 'tracked' });
-		const id = insertEntry(storeWork(tracked), {
-			status: 'finished',
-			rating: null,
-			date: null,
-			notes: null
-		});
+		const finished = { status: 'finished', rating: null, date: null, notes: null } as const;
+		const id = storeEntry(finished, tracked);
 		albums.search.mockResolvedValue([
 			toSearchResult(tracked),
 			toSearchResult(testWork({ externalId: 'untracked' }))

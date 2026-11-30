@@ -1,7 +1,7 @@
 import { isHttpError } from '@sveltejs/kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { findEntry, insertEntry } from '#lib/server/db/entries.ts';
-import { storeWork, testWork, useTestDatabase } from '#lib/server/db/test-helpers.ts';
+import { findEntry } from '#lib/server/db/entries.ts';
+import { storeEntry, storeWork, testWork, useTestDatabase } from '#lib/server/db/test-helpers.ts';
 import type { SourceClient } from '#lib/server/sources/types.ts';
 import { actions, load } from './+page.server';
 
@@ -43,7 +43,7 @@ describe('load', () => {
 	it('returns the work and its entry', async () => {
 		const work = testWork({ externalId: 'load-1' });
 		albums.lookup.mockResolvedValue(work);
-		insertEntry(storeWork(work), planned);
+		storeEntry(planned, work);
 
 		const data = await loadPage('musicbrainz', 'load-1');
 		expect(data).toMatchObject({ work, entry: { status: 'planned' } });
@@ -57,7 +57,7 @@ describe('load', () => {
 
 	// E.g. after the source merged it into another.
 	it('finds the entry by the URL’s ID when the source answers with another', async () => {
-		insertEntry(storeWork({ externalId: 'load-3-old' }), planned);
+		storeEntry(planned, { externalId: 'load-3-old' });
 		albums.lookup.mockResolvedValue(testWork({ externalId: 'load-3-new' }));
 
 		expect(await loadPage('musicbrainz', 'load-3-old')).toMatchObject({
@@ -119,7 +119,7 @@ describe('actions, when the source answers with another ID', () => {
 	});
 
 	it('refuses to add a work that is already tracked', async () => {
-		insertEntry(storeWork({ externalId: 'action-old' }), planned);
+		storeEntry(planned, { externalId: 'action-old' });
 
 		expect(await post('add', 'action-old', {})).toMatchObject({
 			status: 409,
@@ -128,7 +128,7 @@ describe('actions, when the source answers with another ID', () => {
 	});
 
 	it('updates the entry the page showed', async () => {
-		insertEntry(storeWork({ externalId: 'action-old' }), planned);
+		storeEntry(planned, { externalId: 'action-old' });
 
 		expect(await post('update', 'action-old', { status: 'finished' })).toEqual({ notice: 'Saved.' });
 		expect(findEntry('musicbrainz', 'action-old')?.status).toBe('finished');

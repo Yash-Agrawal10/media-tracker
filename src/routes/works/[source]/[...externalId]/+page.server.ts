@@ -21,7 +21,7 @@ export const load: PageServerLoad = async ({ params }) => {
 	return { work, entry };
 };
 
-/** Update and delete find the entry from the URL, never from an ID in the form. */
+/** Every action addresses the entry by the URL's work, never by an ID in the form. */
 export const actions: Actions = {
 	add: async ({ params, request }) => {
 		const source = requireSource(params.source);
@@ -32,11 +32,10 @@ export const actions: Actions = {
 		const work = await lookupWork(source, params.externalId);
 		if (!work) return fail(404, { message: 'Work not found.' });
 
-		const workId = upsertWork(work);
-		if (findEntry(source, params.externalId)) {
+		upsertWork(work);
+		if (insertEntry(source, params.externalId, parsed.entry) === undefined) {
 			return fail(409, { message: 'Already in your library.' });
 		}
-		insertEntry(workId, parsed.entry);
 
 		return { notice: 'Added to your library.' };
 	},
@@ -47,18 +46,16 @@ export const actions: Actions = {
 		const parsed = parseEntryForm(await request.formData());
 		if (!parsed.ok) return fail(400, { message: parsed.message });
 
-		const entry = findEntry(source, params.externalId);
-		if (!entry) return fail(404, { message: 'Not in your library.' });
-
-		updateEntry(entry.id, parsed.entry);
+		if (!updateEntry(source, params.externalId, parsed.entry)) {
+			return fail(404, { message: 'Not in your library.' });
+		}
 		return { notice: 'Saved.' };
 	},
 
 	delete: async ({ params }) => {
-		const entry = findEntry(requireSource(params.source), params.externalId);
-		if (!entry) return fail(404, { message: 'Not in your library.' });
-
-		deleteEntry(entry.id);
+		if (!deleteEntry(requireSource(params.source), params.externalId)) {
+			return fail(404, { message: 'Not in your library.' });
+		}
 		return { notice: 'Removed from your library.' };
 	}
 };

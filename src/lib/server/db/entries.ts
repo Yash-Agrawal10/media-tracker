@@ -1,4 +1,4 @@
-import { and, desc, eq, getTableColumns, inArray } from 'drizzle-orm';
+import { and, desc, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
 import { db } from './client';
 import { entries, works, type Entry, type EntryFields, type Work } from './schema';
 import type { Source } from '#lib/domain.ts';
@@ -8,26 +8,49 @@ export type EntryWithWork = Entry & { work: Work };
 /** What to select for an `EntryWithWork`, joining entries to works. */
 const entryWithWork = { ...getTableColumns(entries), work: getTableColumns(works) };
 
-/** Returns the new entry's ID. Throws if the work already has an entry. */
-export function insertEntry(workId: number, fields: EntryFields): number {
-	const { id } = db
+function workIdOf(source: Source, externalId: string) {
+	return db
+		.select({ id: works.id })
+		.from(works)
+		.where(and(eq(works.source, source), eq(works.externalId, externalId)));
+}
+
+/**
+ * Adds the entry for a stored work. Returns its ID, or undefined if the work
+ * already has an entry. Throws if the work isn't stored.
+ */
+export function insertEntry(
+	source: Source,
+	externalId: string,
+	fields: EntryFields
+): number | undefined {
+	return db
 		.insert(entries)
-		.values({ ...fields, workId })
+		.values({ ...fields, workId: sql`(${workIdOf(source, externalId)})` })
+		.onConflictDoNothing({ target: entries.workId })
 		.returning({ id: entries.id })
-		.get();
-	return id;
+		.get()?.id;
 }
 
-/** Throws if there's no such entry */
-export function updateEntry(id: number, fields: EntryFields): void {
-	const { changes } = db.update(entries).set(fields).where(eq(entries.id, id)).run();
-	if (changes === 0) throw new Error(`Entry ${id} not found for update`);
+/** Returns whether the work had an entry to update. */
+export function updateEntry(source: Source, externalId: string, fields: EntryFields): boolean {
+	return (
+		db
+			.update(entries)
+			.set(fields)
+			.where(inArray(entries.workId, workIdOf(source, externalId)))
+			.run().changes > 0
+	);
 }
 
-/** Throws if there's no such entry */
-export function deleteEntry(id: number): void {
-	const { changes } = db.delete(entries).where(eq(entries.id, id)).run();
-	if (changes === 0) throw new Error(`Entry ${id} not found for delete`);
+/** Returns whether the work had an entry to delete. */
+export function deleteEntry(source: Source, externalId: string): boolean {
+	return (
+		db
+			.delete(entries)
+			.where(inArray(entries.workId, workIdOf(source, externalId)))
+			.run().changes > 0
+	);
 }
 
 /** The entry for the work, if it's in the library. */

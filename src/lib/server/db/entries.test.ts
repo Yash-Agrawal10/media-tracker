@@ -10,7 +10,7 @@ import {
 } from './entries';
 import type { EntryFields } from './schema';
 import { entries } from './schema';
-import { storeWork, useTestDatabase } from './test-helpers';
+import { storeEntry, storeWork, useTestDatabase } from './test-helpers';
 
 vi.mock('$app/env/private', () => ({ DATABASE_URL: ':memory:' }));
 useTestDatabase();
@@ -28,29 +28,36 @@ function setTime(iso: string): void {
 	vi.setSystemTime(new Date(iso));
 }
 
+// testWork's default identity, for addressing its entry.
+const work = ['musicbrainz', 'work-1'] as const;
+
 describe('insertEntry', () => {
-	it('stores the entry and returns its ID', () => {
+	it('adds the entry for the work and returns its ID', () => {
 		const workId = storeWork();
-		const id = insertEntry(workId, finished);
+		const id = insertEntry(...work, finished);
 
 		expect(db.select().from(entries).all()).toEqual([
 			expect.objectContaining({ ...finished, id, workId })
 		]);
 	});
 
-	it('throws for a work that is already tracked, keeping the first entry', () => {
-		const workId = storeWork();
-		insertEntry(workId, planned);
+	it('returns undefined for a work that is already tracked, keeping the first entry', () => {
+		storeWork();
+		insertEntry(...work, planned);
 
-		expect(() => insertEntry(workId, finished)).toThrow();
+		expect(insertEntry(...work, finished)).toBeUndefined();
 		expect(db.select().from(entries).all()).toEqual([expect.objectContaining(planned)]);
+	});
+
+	it('throws for a work that is not stored', () => {
+		expect(() => insertEntry(...work, planned)).toThrow();
 	});
 });
 
 describe('findEntry', () => {
 	it('finds the entry by the work’s source and external ID, with the work', () => {
 		const workId = storeWork({ externalId: 'kid-a' });
-		const id = insertEntry(workId, finished);
+		const id = storeEntry(finished, { externalId: 'kid-a' });
 
 		expect(findEntry('musicbrainz', 'kid-a')).toEqual({
 			id,
@@ -72,34 +79,34 @@ describe('findEntry', () => {
 	});
 
 	it('returns only the matching work’s entry', () => {
-		insertEntry(storeWork({ externalId: 'a' }), planned);
-		insertEntry(storeWork({ externalId: 'b' }), finished);
+		storeEntry(planned, { externalId: 'a' });
+		storeEntry(finished, { externalId: 'b' });
 
 		expect(findEntry('musicbrainz', 'b')?.status).toBe('finished');
 	});
 });
 
 describe('updateEntry', () => {
-	it('replaces the entry’s fields', () => {
-		const id = insertEntry(storeWork(), planned);
-		updateEntry(id, finished);
+	it('replaces the work’s entry’s fields, reporting that it existed', () => {
+		storeEntry(planned);
+		expect(updateEntry(...work, finished)).toBe(true);
 
 		expect(db.select().from(entries).get()).toEqual(expect.objectContaining(finished));
 	});
 
 	it('can clear optional fields', () => {
-		const id = insertEntry(storeWork(), finished);
-		updateEntry(id, planned);
+		storeEntry(finished);
+		updateEntry(...work, planned);
 
 		expect(db.select().from(entries).get()).toEqual(expect.objectContaining(planned));
 	});
 
 	it('bumps updatedAt but keeps createdAt', () => {
 		setTime('2026-01-01T00:00:00.000Z');
-		const id = insertEntry(storeWork(), planned);
+		storeEntry(planned);
 
 		setTime('2026-02-01T00:00:00.000Z');
-		updateEntry(id, finished);
+		updateEntry(...work, finished);
 
 		expect(db.select().from(entries).get()).toEqual(
 			expect.objectContaining({
@@ -109,22 +116,35 @@ describe('updateEntry', () => {
 		);
 	});
 
-	it('throws for an entry that does not exist', () => {
-		expect(() => updateEntry(9999, finished)).toThrow('Entry 9999 not found');
+	it('reports a work that has no entry, or isn’t stored', () => {
+		storeWork();
+		expect(updateEntry(...work, finished)).toBe(false);
+		expect(updateEntry('musicbrainz', 'missing', finished)).toBe(false);
+	});
+
+	it('changes only that work’s entry', () => {
+		storeEntry(planned, { externalId: 'a' });
+		storeEntry(planned, { externalId: 'b' });
+		updateEntry('musicbrainz', 'b', finished);
+
+		expect(findEntry('musicbrainz', 'a')?.status).toBe('planned');
+		expect(findEntry('musicbrainz', 'b')?.status).toBe('finished');
 	});
 });
 
 describe('deleteEntry', () => {
-	it('removes the entry but keeps the work', () => {
-		const workId = storeWork({ externalId: 'kid-a' });
-		deleteEntry(insertEntry(workId, planned));
+	it('removes the entry but keeps the work, reporting that it existed', () => {
+		storeEntry(planned, { externalId: 'kid-a' });
+		expect(deleteEntry('musicbrainz', 'kid-a')).toBe(true);
 
 		expect(db.select().from(entries).all()).toEqual([]);
 		expect(findEntry('musicbrainz', 'kid-a')).toBeUndefined();
 	});
 
-	it('throws for an entry that does not exist', () => {
-		expect(() => deleteEntry(9999)).toThrow('Entry 9999 not found');
+	it('reports a work that has no entry, or isn’t stored', () => {
+		storeWork();
+		expect(deleteEntry(...work)).toBe(false);
+		expect(deleteEntry('musicbrainz', 'missing')).toBe(false);
 	});
 });
 
@@ -133,8 +153,8 @@ describe('findEntries', () => {
 		found.map((e) => e.work.externalId).sort();
 
 	it('returns each tracked work’s entry, with the work', () => {
-		const a = insertEntry(storeWork({ externalId: 'a' }), planned);
-		insertEntry(storeWork({ externalId: 'b' }), finished);
+		const a = storeEntry(planned, { externalId: 'a' });
+		storeEntry(finished, { externalId: 'b' });
 
 		const found = findEntries('musicbrainz', ['a', 'b']);
 		expect(externalIds(found)).toEqual(['a', 'b']);
@@ -144,21 +164,21 @@ describe('findEntries', () => {
 	});
 
 	it('leaves out works that are untracked, unstored or not asked for', () => {
-		insertEntry(storeWork({ externalId: 'tracked' }), planned);
+		storeEntry(planned, { externalId: 'tracked' });
 		storeWork({ externalId: 'stored' });
-		insertEntry(storeWork({ externalId: 'other' }), planned);
+		storeEntry(planned, { externalId: 'other' });
 
 		const found = findEntries('musicbrainz', ['tracked', 'stored', 'missing']);
 		expect(externalIds(found)).toEqual(['tracked']);
 	});
 
 	it('matches only the given source', () => {
-		insertEntry(storeWork({ type: 'book', source: 'openlibrary', externalId: 'a' }), planned);
+		storeEntry(planned, { type: 'book', source: 'openlibrary', externalId: 'a' });
 		expect(findEntries('musicbrainz', ['a'])).toEqual([]);
 	});
 
 	it('handles an empty list', () => {
-		insertEntry(storeWork(), planned);
+		storeEntry(planned);
 		expect(findEntries('musicbrainz', [])).toEqual([]);
 	});
 });
@@ -172,7 +192,7 @@ describe('listEntries', () => {
 	it('includes the work each entry is about', () => {
 		const coverUrl = 'https://example.com/kid-a.jpg';
 		const workId = storeWork({ externalId: 'kid-a', title: 'Kid A', coverUrl });
-		const id = insertEntry(workId, finished);
+		const id = storeEntry(finished, { externalId: 'kid-a', title: 'Kid A', coverUrl });
 
 		expect(listEntries()).toEqual([
 			{
@@ -199,11 +219,11 @@ describe('listEntries', () => {
 
 	it('lists the newest entries first', () => {
 		setTime('2026-01-01T00:00:00.000Z');
-		insertEntry(storeWork({ externalId: 'first', title: 'First' }), planned);
+		storeEntry(planned, { externalId: 'first', title: 'First' });
 		setTime('2026-01-02T00:00:00.000Z');
-		insertEntry(storeWork({ externalId: 'second', title: 'Second' }), planned);
+		storeEntry(planned, { externalId: 'second', title: 'Second' });
 		setTime('2026-01-03T00:00:00.000Z');
-		insertEntry(storeWork({ externalId: 'third', title: 'Third' }), planned);
+		storeEntry(planned, { externalId: 'third', title: 'Third' });
 
 		expect(listEntries().map((e) => e.work.title)).toEqual(['Third', 'Second', 'First']);
 	});
