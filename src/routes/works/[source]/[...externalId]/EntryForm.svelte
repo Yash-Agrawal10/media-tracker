@@ -5,7 +5,7 @@ removes its entry. Posts to the page's add, update and delete actions.
 -->
 <script lang="ts">
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { ratingLabels, ratings, statusLabels, statuses } from '#lib/domain.ts';
+	import { partialDatePattern, ratingLabels, ratings, statusLabels, statuses } from '#lib/domain.ts';
 	import type { EntryFields } from '#lib/server/db/schema.ts';
 
 	let {
@@ -17,9 +17,6 @@ removes its entry. Posts to the page's add, update and delete actions.
 		/** The last action's result. */
 		form: { message?: string; notice?: string } | null;
 	} = $props();
-
-	/** A string, since braces in a markup attribute would be read as Svelte expressions. */
-	const datePattern = String.raw`\d{4}(-\d{2}(-\d{2})?)?`;
 
 	/** Which form is submitting. */
 	let pending: 'save' | 'remove' | null = $state(null);
@@ -77,7 +74,7 @@ removes its entry. Posts to the page's add, update and delete actions.
 			<input
 				name="date"
 				value={entry?.date ?? ''}
-				pattern={datePattern}
+				pattern={partialDatePattern}
 				placeholder="2024, 2024-03 or 2024-03-15"
 			/>
 		</label>

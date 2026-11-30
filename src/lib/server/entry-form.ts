@@ -1,4 +1,4 @@
-import { ratings, statuses } from '#lib/domain.ts';
+import { partialDatePattern, ratings, statuses } from '#lib/domain.ts';
 import type { EntryFields } from '#lib/server/db/schema.ts';
 import { isOneOf } from '#lib/type-guards.ts';
 import { textField } from '#lib/server/form-data.ts';
@@ -39,7 +39,7 @@ export function parseEntryForm(formData: FormData): ParseEntryFormResult {
 	return { ok: true, entry: { status, rating, date, notes } };
 }
 
-const datePattern = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/;
+const datePattern = new RegExp(`^${partialDatePattern}$`);
 
 /**
  * Date.UTC rolls invalid days over (2024-02-30 becomes March 1), so a changed
