@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { byline } from '#lib/byline.ts';
 	import StatusPill from '#lib/components/StatusPill.svelte';
 	import WorkCard from '#lib/components/WorkCard.svelte';
 	import { appName, mediumPluralLabels, ratingLabels, statusLabels } from '#lib/domain.ts';
@@ -108,7 +109,7 @@
 							href="/works/{entry.work.source}/{entry.work.externalId}"
 							medium={entry.work.medium}
 							title={entry.work.title}
-							creators={entry.work.creators.map((c) => c.name).join(', ')}
+							byline={byline(entry.work.medium, entry.work.properties)}
 							coverUrl={entry.work.coverUrl}
 						>
 							<StatusPill status={entry.status} />

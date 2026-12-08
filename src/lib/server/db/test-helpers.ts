@@ -31,7 +31,7 @@ export function testWork(overrides: Partial<WorkFields> = {}): WorkFields {
 		source: 'musicbrainz',
 		externalId: 'work-1',
 		title: 'Kid A',
-		creators: [{ id: 'artist-1', name: 'Radiohead' }],
+		properties: { artist: [{ id: 'artist-1', name: 'Radiohead' }] },
 		released: '2000',
 		coverUrl: null,
 		...overrides

@@ -1,12 +1,15 @@
 <script lang="ts">
 	import Cover from '#lib/components/Cover.svelte';
 	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { byline } from '#lib/byline.ts';
 	import { appName, mediumLabels } from '#lib/domain.ts';
 	import { yearOf } from '#lib/partial-date.ts';
 	import EntryForm from './EntryForm.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+
+	const names = $derived(byline(data.work.medium, data.work.properties));
 </script>
 
 <svelte:head>
@@ -31,8 +34,8 @@
 		<section class="details">
 			<p class="medium">{mediumLabels[data.work.medium]}{data.work.released ? ` · ${yearOf(data.work.released)}` : ''}</p>
 			<h1>{data.work.title}</h1>
-			{#if data.work.creators.length > 0}
-				<p class="creators">{data.work.creators.map((c) => c.name).join(', ')}</p>
+			{#if names}
+				<p class="byline">{names}</p>
 			{/if}
 			{#if data.entry}
 				<StatusPill status={data.entry.status} />
@@ -111,7 +114,7 @@
 		font-size: clamp(var(--text-xl), 5vw, 3rem);
 	}
 
-	.creators {
+	.byline {
 		margin: 0 0 var(--space-4);
 		font-size: var(--text-lg);
 	}

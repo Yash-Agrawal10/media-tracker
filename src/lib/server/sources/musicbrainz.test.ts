@@ -89,7 +89,7 @@ describe('search', () => {
 				source: 'musicbrainz',
 				externalId: kidAId,
 				title: 'Kid A',
-				creators: ['Radiohead'],
+				properties: { artist: [{ id: 'artist-1', name: 'Radiohead' }] },
 				released: '2000-10-02',
 				coverUrl: `https://coverartarchive.org/release-group/${kidAId}/front-250`
 			}
@@ -119,7 +119,7 @@ describe('lookup', () => {
 			medium: 'album',
 			source: 'musicbrainz',
 			title: 'Kid A',
-			creators: [{ id: 'artist-1', name: 'Radiohead' }],
+			properties: { artist: [{ id: 'artist-1', name: 'Radiohead' }] },
 			released: '2000-10-02',
 			coverUrl: `https://coverartarchive.org/release-group/${kidAId}/front-250`
 		});
@@ -206,14 +206,14 @@ describe('lookup', () => {
 		});
 	});
 
-	describe('creators', () => {
+	describe('artists', () => {
 		it('uses the name as credited, not the artist’s current name', async () => {
 			respond(
 				releaseGroup({
 					'artist-credit': [{ name: 'Kanye West', artist: { id: 'artist-2', name: 'Ye' } }]
 				})
 			);
-			expect((await musicbrainz.lookup(kidAId))?.creators).toEqual([
+			expect((await musicbrainz.lookup(kidAId))?.properties.artist).toEqual([
 				{ id: 'artist-2', name: 'Kanye West' }
 			]);
 		});
@@ -227,7 +227,7 @@ describe('lookup', () => {
 					]
 				})
 			);
-			expect((await musicbrainz.lookup(kidAId))?.creators.map((c) => c.name)).toEqual([
+			expect((await musicbrainz.lookup(kidAId))?.properties.artist?.map((c) => c.name)).toEqual([
 				'Jay-Z',
 				'Kanye West'
 			]);
@@ -235,7 +235,7 @@ describe('lookup', () => {
 
 		it('allows an album with no credited artists', async () => {
 			respond(releaseGroup({ 'artist-credit': [] }));
-			expect((await musicbrainz.lookup(kidAId))?.creators).toEqual([]);
+			expect((await musicbrainz.lookup(kidAId))?.properties.artist).toEqual([]);
 		});
 	});
 });

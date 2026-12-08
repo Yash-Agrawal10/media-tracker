@@ -6,11 +6,13 @@ Planned and deferred work, roughly in priority order within each section.
 
 - Order search results by popularity, e.g. ListenBrainz listen counts.
 - Show a sharper cover on the work page (500px instead of 250px).
-- Mix types in one library grid when sorting by date or rating, with each cover fit inside a same-sized box so rows stay even.
+- Mix mediums in one library grid when sorting by date or rating, with each cover fit inside a same-sized box so rows stay even.
 
 ## Sources
 
 - Shows and movies from TMDB (including anime): add the `show` and `movie` mediums and `tmdb` to `domain.ts` with the client. Changing a CHECK rebuilds `works`, and `DROP TABLE works` cascades to `entries` (drizzle's `foreign_keys=OFF` is ignored inside its migration transaction), so keep the entries backup from `0001_drop_tmdb.sql` and test on a copy of the database first.
+- Let each source client say which credit its search's creator field filters by (e.g. `creatorFilter?: Property`), so the search form can label the field from it ("Artist", "Author") and hide it for sources that can't filter, like TMDB. The field is a generic "Creator" until then.
+- Decide what a show's byline shows. A byline chosen per medium can't tell anime (studio) from live action (creators), so it may need to depend on the `form` property, or show the first credit that has names.
 
 ## Robustness
 

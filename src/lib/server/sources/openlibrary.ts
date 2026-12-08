@@ -1,6 +1,7 @@
 import { API_CONTACT } from '$app/env/private';
+import type { Credit } from '#lib/domain.ts';
 import { isPartialDate } from '#lib/partial-date.ts';
-import type { Creator, WorkFields } from '#lib/server/db/schema.ts';
+import type { WorkFields } from '#lib/server/db/schema.ts';
 import { isRecord } from '#lib/type-guards.ts';
 import { createFetcher } from './http';
 import { toLookupResult, toSearchResult, type SourceClient } from './types';
@@ -79,7 +80,7 @@ function toWorkFields(doc: unknown): WorkFields {
 		source: 'openlibrary',
 		externalId,
 		title: doc.title,
-		creators: toCreators(doc.author_key, doc.author_name),
+		properties: { author: toCredits(doc.author_key, doc.author_name) },
 		released: typeof year === 'number' ? toReleased(year) : null,
 		// Only works with a cover have a cover ID, so this never points at a missing image.
 		coverUrl: typeof coverId === 'number' ? coverUrl(coverId) : null
@@ -96,7 +97,7 @@ function toReleased(year: number): string | null {
  * Authors come as two lists in matching order, one of IDs and one of names.
  * Both are missing for works without a known author.
  */
-function toCreators(keys: unknown, names: unknown): Creator[] {
+function toCredits(keys: unknown, names: unknown): Credit[] {
 	if (keys === undefined && names === undefined) return [];
 	if (!Array.isArray(keys) || !Array.isArray(names) || keys.length !== names.length) {
 		throw unexpected();

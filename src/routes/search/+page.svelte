@@ -1,17 +1,12 @@
 <script lang="ts">
+	import { byline } from '#lib/byline.ts';
 	import StatusPill from '#lib/components/StatusPill.svelte';
 	import WorkCard from '#lib/components/WorkCard.svelte';
-	import { appName, creatorLabels, mediumLabels, mediums } from '#lib/domain.ts';
+	import { appName, mediumLabels, mediums } from '#lib/domain.ts';
 	import { yearOf } from '#lib/partial-date.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
-
-	/**
-	 * Follows the URL, but changes as soon as the dropdown does, so the creator
-	 * placeholder can say "Artist" or "Author" before searching.
-	 */
-	let medium = $derived(data.query.medium);
 </script>
 
 <svelte:head>
@@ -21,9 +16,9 @@
 <h1>Search</h1>
 
 <form class="search card" method="GET">
-	<select name="medium" bind:value={medium} aria-label="Medium">
+	<select name="medium" aria-label="Medium">
 		{#each mediums as option (option)}
-			<option value={option}>{mediumLabels[option]}</option>
+			<option value={option} selected={option === data.query.medium}>{mediumLabels[option]}</option>
 		{/each}
 	</select>
 	<input
@@ -37,8 +32,8 @@
 	<input
 		class="creator"
 		name="creator"
-		placeholder="{creatorLabels[medium]} (optional)"
-		aria-label={creatorLabels[medium]}
+		placeholder="Creator (optional)"
+		aria-label="Creator"
 		value={data.query.creator}
 	/>
 	<button>Search</button>
@@ -49,7 +44,7 @@
 {:else if data.results.length === 0}
 	<div class="empty card">
 		<h2>No results</h2>
-		<p>Try a shorter title, or leave out the {creatorLabels[data.query.medium].toLowerCase()}.</p>
+		<p>Try a shorter title, or leave out the creator.</p>
 	</div>
 {:else}
 	<p class="count">
@@ -64,7 +59,7 @@
 					href="/works/{result.source}/{result.externalId}"
 					medium={data.query.medium}
 					title={result.title}
-					creators={result.creators.join(', ')}
+					byline={byline(data.query.medium, result.properties)}
 					coverUrl={result.coverUrl}
 				>
 					{#if result.entry}

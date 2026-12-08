@@ -54,7 +54,7 @@ const duneWork = {
 	medium: 'book',
 	source: 'openlibrary',
 	title: 'Dune',
-	creators: [{ id: 'OL79034A', name: 'Frank Herbert' }],
+	properties: { author: [{ id: 'OL79034A', name: 'Frank Herbert' }] },
 	released: '1965',
 	coverUrl: 'https://covers.openlibrary.org/b/id/11481354-M.jpg'
 };
@@ -98,7 +98,7 @@ describe('search', () => {
 				source: 'openlibrary',
 				externalId: duneId,
 				title: 'Dune',
-				creators: ['Frank Herbert'],
+				properties: { author: [{ id: 'OL79034A', name: 'Frank Herbert' }] },
 				released: '1965',
 				coverUrl: 'https://covers.openlibrary.org/b/id/11481354-M.jpg'
 			}
@@ -164,14 +164,14 @@ describe('lookup', () => {
 	describe('optional fields', () => {
 		it('allows a work with no known author', async () => {
 			respondWithDocs(doc({ author_key: undefined, author_name: undefined }));
-			expect((await openlibrary.lookup(duneId))?.creators).toEqual([]);
+			expect((await openlibrary.lookup(duneId))?.properties.author).toEqual([]);
 		});
 
 		it('keeps every author in order', async () => {
 			respondWithDocs(
 				doc({ author_key: ['a', 'b'], author_name: ['Neil Gaiman', 'Terry Pratchett'] })
 			);
-			expect((await openlibrary.lookup(duneId))?.creators).toEqual([
+			expect((await openlibrary.lookup(duneId))?.properties.author).toEqual([
 				{ id: 'a', name: 'Neil Gaiman' },
 				{ id: 'b', name: 'Terry Pratchett' }
 			]);

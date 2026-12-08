@@ -207,7 +207,7 @@ describe('listEntries', () => {
 					source: 'musicbrainz',
 					externalId: 'kid-a',
 					title: 'Kid A',
-					creators: [{ id: 'artist-1', name: 'Radiohead' }],
+					properties: { artist: [{ id: 'artist-1', name: 'Radiohead' }] },
 					released: '2000',
 					coverUrl,
 					createdAt: expect.any(String),

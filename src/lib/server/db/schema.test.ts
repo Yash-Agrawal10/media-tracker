@@ -50,10 +50,10 @@ describe('works', () => {
 		expect(db.select().from(works).all()).toHaveLength(2);
 	});
 
-	it('round-trips creators as JSON', () => {
-		const creators = [{ id: 'a', name: 'Jay-Z' }, { id: 'b', name: 'Kanye West' }];
-		const id = storeWork({ creators });
-		expect(db.select().from(works).where(eq(works.id, id)).get()?.creators).toEqual(creators);
+	it('round-trips properties as JSON', () => {
+		const properties = { artist: [{ id: 'a', name: 'Jay-Z' }, { id: 'b', name: 'Kanye West' }] };
+		const id = storeWork({ properties });
+		expect(db.select().from(works).where(eq(works.id, id)).get()?.properties).toEqual(properties);
 	});
 });
 

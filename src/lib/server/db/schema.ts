@@ -7,13 +7,7 @@ import {
 	uniqueIndex,
 	type AnySQLiteColumn
 } from 'drizzle-orm/sqlite-core';
-import { mediums, ratings, sources, statuses } from '#lib/domain.ts';
-
-/**
- * The ID is the source's own, so it stays the same if the name changes.
- * No source field, it should always be somehow bundled with a source for now
- */
-export type Creator = { id: string; name: string };
+import { mediums, ratings, sources, statuses, type Properties } from '#lib/domain.ts';
 
 /**
  * A CHECK condition that the column is one of the values, e.g. `"status" in ('planned', ...)`.
@@ -58,7 +52,8 @@ export const works = sqliteTable(
 		// In the source's own format.
 		externalId: text('external_id').notNull(),
 		title: text('title').notNull(),
-		creators: text('creators', { mode: 'json' }).$type<Creator[]>().notNull(),
+		// The database doesn't check its shape, so only write it through the `Properties` type.
+		properties: text('properties', { mode: 'json' }).$type<Properties>().notNull(),
 		// When the work first came out, as a partial date.
 		released: text('released'),
 		coverUrl: text('cover_url'),

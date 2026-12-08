@@ -1,6 +1,7 @@
 import { API_CONTACT } from '$app/env/private';
+import type { Credit } from '#lib/domain.ts';
 import { isPartialDate } from '#lib/partial-date.ts';
-import type { Creator, WorkFields } from '#lib/server/db/schema.ts';
+import type { WorkFields } from '#lib/server/db/schema.ts';
 import { isRecord } from '#lib/type-guards.ts';
 import { createFetcher } from './http';
 import { toLookupResult, toSearchResult, type SourceClient } from './types';
@@ -92,14 +93,14 @@ function toWorkFields(group: unknown): WorkFields {
 		source: 'musicbrainz',
 		externalId: group.id,
 		title: group.title,
-		creators: toCreators(group['artist-credit']),
+		properties: { artist: toCredits(group['artist-credit']) },
 		released,
 		coverUrl: coverUrl(group.id)
 	};
 }
 
 /** Uses each artist's name as credited on the album. */
-function toCreators(credits: unknown): Creator[] {
+function toCredits(credits: unknown): Credit[] {
 	if (!Array.isArray(credits)) throw unexpected();
 	return credits.map((credit) => {
 		if (!isRecord(credit) || typeof credit.name !== 'string' || !isRecord(credit.artist)) {

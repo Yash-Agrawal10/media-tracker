@@ -1,6 +1,6 @@
 <!--
 @component
-A work in a grid: cover, title and creators, linking to its page. Anything
+A work in a grid: cover, title and byline, linking to its page. Anything
 passed as children (e.g. a status pill or year) goes on a line below.
 -->
 <script lang="ts">
@@ -12,14 +12,14 @@ passed as children (e.g. a status pill or year) goes on a line below.
 		href,
 		medium,
 		title,
-		creators,
+		byline,
 		coverUrl,
 		children
 	}: {
 		href: string;
 		medium: Medium;
 		title: string;
-		creators: string;
+		byline: string;
 		coverUrl: string | null;
 		children?: Snippet;
 	} = $props();
@@ -31,7 +31,7 @@ passed as children (e.g. a status pill or year) goes on a line below.
 		<Cover url={coverUrl} {medium} />
 	</div>
 	<p class="title">{title}</p>
-	<p class="creators">{creators}</p>
+	<p class="byline">{byline}</p>
 	{#if children}
 		<div class="meta">{@render children()}</div>
 	{/if}
@@ -61,9 +61,9 @@ passed as children (e.g. a status pill or year) goes on a line below.
 		transform: translateY(-3px);
 	}
 
-	/* Long titles and creator lists are cut off, so cards stay the same height. */
+	/* Long titles and bylines are cut off, so cards stay the same height. */
 	.title,
-	.creators {
+	.byline {
 		margin: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -74,7 +74,7 @@ passed as children (e.g. a status pill or year) goes on a line below.
 		font-weight: 600;
 	}
 
-	.creators {
+	.byline {
 		color: var(--text-muted);
 		font-size: var(--text-sm);
 	}

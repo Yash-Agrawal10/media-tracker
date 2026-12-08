@@ -1,17 +1,17 @@
-import type { Source } from '#lib/domain.ts';
+import type { Properties, Source } from '#lib/domain.ts';
 import type { WorkFields } from '#lib/server/db/schema.ts';
 
 export type SearchQuery = { title: string; creator?: string };
 
 /**
  * A work as a search lists it. It can know less than a full lookup, e.g. a
- * source whose search results leave out creators.
+ * source whose search results leave out some properties.
  */
 export type SearchResult = {
 	source: Source;
 	externalId: string;
 	title: string;
-	creators: string[];
+	properties: Properties;
 	released: string | null;
 	coverUrl: string | null;
 };
@@ -35,7 +35,7 @@ export function toSearchResult(work: WorkFields): SearchResult {
 		source: work.source,
 		externalId: work.externalId,
 		title: work.title,
-		creators: work.creators.map((c) => c.name),
+		properties: work.properties,
 		released: work.released,
 		coverUrl: work.coverUrl
 	};
@@ -46,7 +46,7 @@ export function toLookupResult(work: WorkFields): LookupResult {
 		medium: work.medium,
 		source: work.source,
 		title: work.title,
-		creators: work.creators,
+		properties: work.properties,
 		released: work.released,
 		coverUrl: work.coverUrl
 	};
