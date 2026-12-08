@@ -38,7 +38,7 @@ describe('load', () => {
 			toSearchResult(testWork({ externalId: 'untracked' }))
 		]);
 
-		expect(await search('type=album&title=kid')).toMatchObject({
+		expect(await search('medium=album&title=kid')).toMatchObject({
 			results: [
 				{ externalId: 'tracked', entry: { id, status: 'finished' } },
 				{ externalId: 'untracked', entry: null }

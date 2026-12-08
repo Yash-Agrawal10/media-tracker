@@ -113,3 +113,32 @@ Each entry has a dated title, then **Context** (what prompted it), **Decision** 
 **Context:** `tmdb` and `anime` were in the vocabulary before TMDB had a client, so the catalog kept a partial client map and filtered lists of supported types and sources, and routes checked against those.
 **Decision:** A type and its source join `domain.ts` together with the source's client. Anime and TMDB are removed until then (see TODO). The decision on works and sources still describes how anime will be tracked.
 **Why:** Every source in the vocabulary then has a client, so the client map is complete and routes check against the vocabulary itself. The alternatives (a client that throws, or a map to `null`) keep the filtered lists or move a known gap to runtime errors. A source that's ever retired needs a policy for its stored works anyway, so it isn't designed for now.
+
+## 2026-12-07: Anime, shows and movies from TMDB, as whole shows
+
+**Context:** Adding anime reopened its source. AniList, MAL and anime-offline-database track each season or cour as its own entry, while shows must be tracked whole. Shows and movies are also wanted.
+**Decision:** Anime comes from TMDB as part of the `show` and `movie` mediums, one work per whole show. Being anime is a property of a work, not a medium of its own.
+**Why:** TMDB's editors already group seasons into shows. With AniList we'd group them ourselves, following prequel and sequel links that have edge cases (AoT S1 has an OVA as a prequel, and Demon Slayer S1 has two sequels), and its terms forbid tracker services. One source covers anime, shows and movies. The costs: an API key, the TMDB logo and a "not endorsed" notice, at most 6 months of caching, and no ML training on TMDB content.
+
+## 2026-12-07: The work data model
+
+**Context:** Anime, shows and movies need medium-specific data (studios, episodes, an end date) and filtering on it. A column per field, or a fixed `creators` field, wouldn't fit all mediums.
+**Decision:** A work has three layers:
+- **Identity:** `medium` (how it's consumed: album, book, show, movie), `source` and `externalId`.
+- **Core:** what every medium has with the same meaning: `title`, `coverUrl`, and `released` (a partial date). Kept lean.
+- **Properties:** everything else. Each key is declared once in a registry in `domain.ts`, with its value type (credit, category, number, date, text), cardinality, label and mediums. Keys are declared per medium, and sources only fill them in. Credits are people or companies by role (`artist`, `author`, `studio`), with the source's ID and name.
+
+**Facets** are the library's filters. They're worked out on the page from any layer (medium, properties, entry status), never stored. Ordered values become facets through ranges (a decade from `released`).
+**Why:** The registry makes filtering generic while TypeScript checks that sources and pages agree. Keys per medium keep medium and source separate, so a second source for a medium needs no other changes. A lean core avoids fields that don't apply to some medium. "Tag" is saved for labels you add to entries yourself someday, and "type" for TypeScript.
+
+## 2026-12-07: Properties are a JSON column
+
+**Context:** Properties could be stored as a table per value type, or as JSON on `works`.
+**Decision:** One `properties` JSON column on `works`, typed with a TypeScript type built from the registry.
+**Why:** Properties are only read along with their work, and filtered and sorted in code. JSON comes with the row, keeps order and numbers as they are, and needs no extra queries. The database doesn't check its shape; TypeScript does at write time. Works are a copy of their source's data, so moving to tables later (e.g. for SQL analysis) is a straightforward migration.
+
+## 2026-12-07: An entry's date is when it was finished
+
+**Context:** The entry's `date` was meant as the finish date, but its name and the form didn't say so, and nothing stopped a date on a dropped entry.
+**Decision:** The column is `finished`, and it can only be set when the status is finished. The form rejects a date with any other status.
+**Why:** A name that says what the date is avoids ambiguity, especially next to a work's `released`. Rejecting rather than clearing a date means nothing typed is lost silently.

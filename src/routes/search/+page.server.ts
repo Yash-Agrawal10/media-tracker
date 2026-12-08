@@ -1,30 +1,30 @@
 import { error } from '@sveltejs/kit';
-import { workTypes } from '#lib/domain.ts';
+import { mediums } from '#lib/domain.ts';
 import { isOneOf } from '#lib/type-guards.ts';
-import { searchWorks, sourceForType } from '#lib/server/catalog.ts';
+import { searchWorks, sourceForMedium } from '#lib/server/catalog.ts';
 import { findEntries } from '#lib/server/db/entries.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url }) => {
-	const typeParam = url.searchParams.get('type');
+	const mediumParam = url.searchParams.get('medium');
 	// The default only preselects the dropdown. It never triggers a search.
-	const type = typeParam ?? workTypes[0];
-	if (!isOneOf(workTypes, type)) error(400, `Unknown type "${type}"`);
+	const medium = mediumParam ?? mediums[0];
+	if (!isOneOf(mediums, medium)) error(400, `Unknown medium "${medium}"`);
 
 	const title = url.searchParams.get('title')?.trim() ?? '';
 	const creator = url.searchParams.get('creator')?.trim() ?? '';
 
-	// Without an explicit type and title there's no search yet (null), as opposed
+	// Without an explicit medium and title there's no search yet (null), as opposed
 	// to a search with no results ([]).
 	const found =
-		typeParam && title ? await searchWorks(type, { title, creator: creator || undefined }) : null;
+		mediumParam && title ? await searchWorks(medium, { title, creator: creator || undefined }) : null;
 
-	const tracked = findEntries(sourceForType[type], found?.map((r) => r.externalId) ?? []);
+	const tracked = findEntries(sourceForMedium[medium], found?.map((r) => r.externalId) ?? []);
 	const results =
 		found?.map((result) => ({
 			...result,
 			entry: tracked.find((e) => e.work.externalId === result.externalId) ?? null
 		})) ?? null;
 
-	return { query: { type, title, creator }, results };
+	return { query: { medium, title, creator }, results };
 };

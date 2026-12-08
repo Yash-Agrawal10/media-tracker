@@ -1,12 +1,12 @@
 import { LRUCache } from 'lru-cache';
-import type { Source, WorkType } from '#lib/domain.ts';
+import type { Medium, Source } from '#lib/domain.ts';
 import type { WorkFields } from '#lib/server/db/schema.ts';
 import { musicbrainz } from '#lib/server/sources/musicbrainz.ts';
 import { openlibrary } from '#lib/server/sources/openlibrary.ts';
 import type { LookupResult, SearchQuery, SourceClient } from '#lib/server/sources/types.ts';
 
-/** Where new works of each type are searched for. */
-export const sourceForType: Record<WorkType, Source> = {
+/** Where new works of each medium are searched for. */
+export const sourceForMedium: Record<Medium, Source> = {
 	album: 'musicbrainz',
 	book: 'openlibrary'
 };
@@ -16,8 +16,8 @@ const clients: Record<Source, SourceClient> = {
 	openlibrary
 };
 
-export function searchWorks(type: WorkType, query: SearchQuery) {
-	return clients[sourceForType[type]].search(query);
+export function searchWorks(medium: Medium, query: SearchQuery) {
+	return clients[sourceForMedium[medium]].search(query);
 }
 
 const lookupCache = new LRUCache<string, LookupResult, { source: Source; externalId: string }>({

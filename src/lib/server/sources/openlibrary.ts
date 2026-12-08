@@ -74,7 +74,7 @@ function toWorkFields(doc: unknown): WorkFields {
 	const coverId = doc.cover_i;
 
 	return {
-		type: 'book',
+		medium: 'book',
 		source: 'openlibrary',
 		externalId,
 		title: doc.title,

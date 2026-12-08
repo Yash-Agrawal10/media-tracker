@@ -3,12 +3,12 @@
 
 export const appName = 'Media Tracker';
 
-export const workTypes = ['album', 'book'] as const;
+export const mediums = ['album', 'book'] as const;
 export const sources = ['musicbrainz', 'openlibrary'] as const;
 export const statuses = ['planned', 'in_progress', 'finished', 'dropped'] as const;
 export const ratings = ['loved', 'liked', 'fine', 'disliked'] as const;
 
-export type WorkType = (typeof workTypes)[number];
+export type Medium = (typeof mediums)[number];
 export type Source = (typeof sources)[number];
 export type Status = (typeof statuses)[number];
 export type Rating = (typeof ratings)[number];
@@ -21,16 +21,16 @@ export type Rating = (typeof ratings)[number];
 export const partialDatePattern = String.raw`(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?`;
 
 // How each value is shown in the UI, separate from what's stored.
-export const workTypeLabels: Record<WorkType, string> = {
+export const mediumLabels: Record<Medium, string> = {
 	album: 'Album',
 	book: 'Book'
 };
-export const workTypePluralLabels: Record<WorkType, string> = {
+export const mediumPluralLabels: Record<Medium, string> = {
 	album: 'Albums',
 	book: 'Books'
 };
 /** What a work's creators are called, e.g. in the search form. */
-export const creatorLabels: Record<WorkType, string> = {
+export const creatorLabels: Record<Medium, string> = {
 	album: 'Artist',
 	book: 'Author'
 };
@@ -47,8 +47,8 @@ export const ratingLabels: Record<Rating, string> = {
 	disliked: 'Disliked'
 };
 
-/** Width divided by height of each type's covers: square albums and portrait books. */
-export const coverAspect: Record<WorkType, number> = {
+/** Width divided by height of each medium's covers: square albums and portrait books. */
+export const coverAspect: Record<Medium, number> = {
 	album: 1,
 	book: 2 / 3
 };

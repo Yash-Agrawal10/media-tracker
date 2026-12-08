@@ -51,7 +51,7 @@ function sentUrl(): URL {
 }
 
 const duneWork = {
-	type: 'book',
+	medium: 'book',
 	source: 'openlibrary',
 	title: 'Dune',
 	creators: [{ id: 'OL79034A', name: 'Frank Herbert' }],

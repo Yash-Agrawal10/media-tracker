@@ -173,7 +173,7 @@ describe('findEntries', () => {
 	});
 
 	it('matches only the given source', () => {
-		storeEntry(planned, { type: 'book', source: 'openlibrary', externalId: 'a' });
+		storeEntry(planned, { medium: 'book', source: 'openlibrary', externalId: 'a' });
 		expect(findEntries('musicbrainz', ['a'])).toEqual([]);
 	});
 
@@ -203,7 +203,7 @@ describe('listEntries', () => {
 				updatedAt: expect.any(String),
 				work: {
 					id: workId,
-					type: 'album',
+					medium: 'album',
 					source: 'musicbrainz',
 					externalId: 'kid-a',
 					title: 'Kid A',

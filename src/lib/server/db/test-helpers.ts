@@ -27,7 +27,7 @@ export function useTestDatabase(): void {
 
 export function testWork(overrides: Partial<WorkFields> = {}): WorkFields {
 	return {
-		type: 'album',
+		medium: 'album',
 		source: 'musicbrainz',
 		externalId: 'work-1',
 		title: 'Kid A',

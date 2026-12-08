@@ -36,7 +36,7 @@ describe('upsertWork', () => {
 
 	it('keeps works with the same external ID from different sources apart', () => {
 		const album = upsertWork(testWork({ source: 'musicbrainz', externalId: '1' }));
-		const book = upsertWork(testWork({ type: 'book', source: 'openlibrary', externalId: '1' }));
+		const book = upsertWork(testWork({ medium: 'book', source: 'openlibrary', externalId: '1' }));
 		expect(book).not.toBe(album);
 		expect(db.select().from(works).all()).toHaveLength(2);
 	});

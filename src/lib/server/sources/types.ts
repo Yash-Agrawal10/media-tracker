@@ -43,7 +43,7 @@ export function toSearchResult(work: WorkFields): SearchResult {
 
 export function toLookupResult(work: WorkFields): LookupResult {
 	return {
-		type: work.type,
+		medium: work.medium,
 		source: work.source,
 		title: work.title,
 		creators: work.creators,

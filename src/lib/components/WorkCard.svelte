@@ -6,18 +6,18 @@ passed as children (e.g. a status pill or year) goes on a line below.
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Cover from '#lib/components/Cover.svelte';
-	import type { WorkType } from '#lib/domain.ts';
+	import type { Medium } from '#lib/domain.ts';
 
 	let {
 		href,
-		type,
+		medium,
 		title,
 		creators,
 		coverUrl,
 		children
 	}: {
 		href: string;
-		type: WorkType;
+		medium: Medium;
 		title: string;
 		creators: string;
 		coverUrl: string | null;
@@ -28,7 +28,7 @@ passed as children (e.g. a status pill or year) goes on a line below.
 <!-- The whole card is the link, so it's one large target. -->
 <a class="work" {href}>
 	<div class="cover">
-		<Cover url={coverUrl} {type} />
+		<Cover url={coverUrl} {medium} />
 	</div>
 	<p class="title">{title}</p>
 	<p class="creators">{creators}</p>

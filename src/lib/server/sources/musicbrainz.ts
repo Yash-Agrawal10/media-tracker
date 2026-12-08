@@ -83,7 +83,7 @@ function toWorkFields(group: unknown): WorkFields {
 	const year = typeof date === 'string' && /^\d{4}/.test(date) ? Number(date.slice(0, 4)) : null;
 
 	return {
-		type: 'album',
+		medium: 'album',
 		source: 'musicbrainz',
 		externalId: group.id,
 		title: group.title,

@@ -116,7 +116,7 @@ describe('lookup', () => {
 		respond(releaseGroup());
 
 		expect(await musicbrainz.lookup(kidAId)).toEqual({
-			type: 'album',
+			medium: 'album',
 			source: 'musicbrainz',
 			title: 'Kid A',
 			creators: [{ id: 'artist-1', name: 'Radiohead' }],

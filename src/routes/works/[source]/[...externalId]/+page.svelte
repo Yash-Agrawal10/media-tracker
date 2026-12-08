@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Cover from '#lib/components/Cover.svelte';
 	import StatusPill from '#lib/components/StatusPill.svelte';
-	import { appName, workTypeLabels } from '#lib/domain.ts';
+	import { appName, mediumLabels } from '#lib/domain.ts';
 	import EntryForm from './EntryForm.svelte';
 	import type { PageProps } from './$types';
 
@@ -23,12 +23,12 @@
 <!-- Cover on the left; details, the entry form and remove stacked on the right. -->
 <div class="layout">
 	<div class="cover">
-		<Cover url={data.work.coverUrl} type={data.work.type} width={240} />
+		<Cover url={data.work.coverUrl} medium={data.work.medium} width={240} />
 	</div>
 
 	<div class="content">
 		<section class="details">
-			<p class="type">{workTypeLabels[data.work.type]}{data.work.year ? ` · ${data.work.year}` : ''}</p>
+			<p class="medium">{mediumLabels[data.work.medium]}{data.work.year ? ` · ${data.work.year}` : ''}</p>
 			<h1>{data.work.title}</h1>
 			{#if data.work.creators.length > 0}
 				<p class="creators">{data.work.creators.map((c) => c.name).join(', ')}</p>
@@ -96,7 +96,7 @@
 		padding-top: var(--space-4);
 	}
 
-	.type {
+	.medium {
 		margin: 0 0 var(--space-2);
 		color: var(--text-muted);
 		font-size: var(--text-sm);

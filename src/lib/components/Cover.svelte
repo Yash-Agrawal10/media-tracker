@@ -1,13 +1,13 @@
 <!--
 @component
 A work's cover, or a "No cover" box when it has none or it fails to load.
-Blank while loading. Its shape depends on the type (square albums, portrait
+Blank while loading. Its shape depends on the medium (square albums, portrait
 books), and without a width it fills its container, e.g. a grid card.
 -->
 <script lang="ts">
-	import { coverAspect, type WorkType } from '#lib/domain.ts';
+	import { coverAspect, type Medium } from '#lib/domain.ts';
 
-	let { url, type, width }: { url: string | null; type: WorkType; width?: number } = $props();
+	let { url, medium, width }: { url: string | null; medium: Medium; width?: number } = $props();
 
 	/** Remembers which URL failed, so a new URL (e.g. after navigating) gets a fresh try. */
 	let failedUrl: string | null = $state(null);
@@ -16,7 +16,7 @@ books), and without a width it fills its container, e.g. a grid card.
 <div
 	class="cover"
 	style:width={width ? `${width}px` : '100%'}
-	style:aspect-ratio={coverAspect[type]}
+	style:aspect-ratio={coverAspect[medium]}
 >
 	{#if url && url !== failedUrl}
 		<!-- Decorative, since the title is always shown next to it. -->

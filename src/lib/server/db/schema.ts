@@ -7,7 +7,7 @@ import {
 	uniqueIndex,
 	type AnySQLiteColumn
 } from 'drizzle-orm/sqlite-core';
-import { ratings, sources, statuses, workTypes } from '#lib/domain.ts';
+import { mediums, ratings, sources, statuses } from '#lib/domain.ts';
 
 /**
  * The ID is the source's own, so it stays the same if the name changes.
@@ -39,7 +39,7 @@ export const works = sqliteTable(
 	'works',
 	{
 		id: integer('id').primaryKey({ autoIncrement: true }),
-		type: text('type', { enum: workTypes }).notNull(),
+		medium: text('medium', { enum: mediums }).notNull(),
 		source: text('source', { enum: sources }).notNull(),
 		// In the source's own format.
 		externalId: text('external_id').notNull(),
@@ -51,7 +51,7 @@ export const works = sqliteTable(
 	},
 	(t) => [
 		uniqueIndex('works_source_external_id').on(t.source, t.externalId),
-		check('works_type', oneOf(t.type, workTypes)),
+		check('works_medium', oneOf(t.medium, mediums)),
 		check('works_source', oneOf(t.source, sources))
 	]
 );

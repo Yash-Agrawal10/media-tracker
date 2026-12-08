@@ -3,12 +3,12 @@
 	import { page } from '$app/state';
 	import StatusPill from '#lib/components/StatusPill.svelte';
 	import WorkCard from '#lib/components/WorkCard.svelte';
-	import { appName, ratingLabels, statusLabels, workTypePluralLabels } from '#lib/domain.ts';
+	import { appName, mediumPluralLabels, ratingLabels, statusLabels } from '#lib/domain.ts';
 	import {
 		arrange,
 		directionLabels,
 		filterCounts,
-		groupByType,
+		groupByMedium,
 		parseView,
 		sortLabels,
 		sorts,
@@ -22,7 +22,7 @@
 	const view = $derived(parseView(page.url.searchParams));
 
 	const counts = $derived(filterCounts(data.entries, view));
-	const sections = $derived(groupByType(arrange(data.entries, view)));
+	const sections = $derived(groupByMedium(arrange(data.entries, view)));
 
 	/** The options all come from `sorts`, so the value is always a Sort. */
 	function changeSort(event: Event & { currentTarget: HTMLSelectElement }) {
@@ -65,14 +65,14 @@
 {:else}
 	<!-- Plain links, so filtering works before the page has fully loaded. -->
 	<nav class="filters" aria-label="Filters">
-		{#if counts.types.length > 1}
+		{#if counts.mediums.length > 1}
 			<div class="chips">
-				<a href={viewHref({ ...view, type: null })} aria-current={!view.type || undefined}>
+				<a href={viewHref({ ...view, medium: null })} aria-current={!view.medium || undefined}>
 					All <span>{counts.all}</span>
 				</a>
-				{#each counts.types as { type, count } (type)}
-					<a href={viewHref({ ...view, type })} aria-current={view.type === type || undefined}>
-						{workTypePluralLabels[type]} <span>{count}</span>
+				{#each counts.mediums as { medium, count } (medium)}
+					<a href={viewHref({ ...view, medium })} aria-current={view.medium === medium || undefined}>
+						{mediumPluralLabels[medium]} <span>{count}</span>
 					</a>
 				{/each}
 			</div>
@@ -93,20 +93,20 @@
 		<div class="empty card">
 			<h2>Nothing matches</h2>
 			<p>Nothing in your library matches these filters.</p>
-			<a class="button" href={viewHref({ ...view, type: null, status: null })}>Show everything</a>
+			<a class="button" href={viewHref({ ...view, medium: null, status: null })}>Show everything</a>
 		</div>
 	{/if}
 
-	{#each sections as section (section.type)}
+	{#each sections as section (section.medium)}
 		<section>
-			<h2>{workTypePluralLabels[section.type]} <span>{section.entries.length}</span></h2>
+			<h2>{mediumPluralLabels[section.medium]} <span>{section.entries.length}</span></h2>
 
 			<ul class="work-grid">
 				{#each section.entries as entry (entry.id)}
 					<li>
 						<WorkCard
 							href="/works/{entry.work.source}/{entry.work.externalId}"
-							type={entry.work.type}
+							medium={entry.work.medium}
 							title={entry.work.title}
 							creators={entry.work.creators.map((c) => c.name).join(', ')}
 							coverUrl={entry.work.coverUrl}

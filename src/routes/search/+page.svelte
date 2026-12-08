@@ -1,7 +1,7 @@
 <script lang="ts">
 	import StatusPill from '#lib/components/StatusPill.svelte';
 	import WorkCard from '#lib/components/WorkCard.svelte';
-	import { appName, creatorLabels, workTypeLabels, workTypes } from '#lib/domain.ts';
+	import { appName, creatorLabels, mediumLabels, mediums } from '#lib/domain.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -10,7 +10,7 @@
 	 * Follows the URL, but changes as soon as the dropdown does, so the creator
 	 * placeholder can say "Artist" or "Author" before searching.
 	 */
-	let type = $derived(data.query.type);
+	let medium = $derived(data.query.medium);
 </script>
 
 <svelte:head>
@@ -20,9 +20,9 @@
 <h1>Search</h1>
 
 <form class="search card" method="GET">
-	<select name="type" bind:value={type} aria-label="Type">
-		{#each workTypes as option (option)}
-			<option value={option}>{workTypeLabels[option]}</option>
+	<select name="medium" bind:value={medium} aria-label="Medium">
+		{#each mediums as option (option)}
+			<option value={option}>{mediumLabels[option]}</option>
 		{/each}
 	</select>
 	<input
@@ -36,8 +36,8 @@
 	<input
 		class="creator"
 		name="creator"
-		placeholder="{creatorLabels[type]} (optional)"
-		aria-label={creatorLabels[type]}
+		placeholder="{creatorLabels[medium]} (optional)"
+		aria-label={creatorLabels[medium]}
 		value={data.query.creator}
 	/>
 	<button>Search</button>
@@ -48,7 +48,7 @@
 {:else if data.results.length === 0}
 	<div class="empty card">
 		<h2>No results</h2>
-		<p>Try a shorter title, or leave out the {creatorLabels[data.query.type].toLowerCase()}.</p>
+		<p>Try a shorter title, or leave out the {creatorLabels[data.query.medium].toLowerCase()}.</p>
 	</div>
 {:else}
 	<p class="count">
@@ -61,7 +61,7 @@
 			<li>
 				<WorkCard
 					href="/works/{result.source}/{result.externalId}"
-					type={data.query.type}
+					medium={data.query.medium}
 					title={result.title}
 					creators={result.creators.join(', ')}
 					coverUrl={result.coverUrl}

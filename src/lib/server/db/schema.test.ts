@@ -17,9 +17,9 @@ function insertEntry(values: Partial<typeof entries.$inferInsert> = {}) {
 }
 
 describe('works', () => {
-	it('rejects an unknown type', () => {
-		expect(() => db.insert(works).values(testWork({ type: 'movie' as never })).run()).toThrow(
-			/CHECK constraint failed: works_type/
+	it('rejects an unknown medium', () => {
+		expect(() => db.insert(works).values(testWork({ medium: 'movie' as never })).run()).toThrow(
+			/CHECK constraint failed: works_medium/
 		);
 	});
 
