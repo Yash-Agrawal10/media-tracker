@@ -11,7 +11,7 @@ Planned and deferred work, roughly in priority order within each section.
 ## Sources
 
 - Shows and movies from TMDB (including anime): add the `show` and `movie` mediums and `tmdb` to `domain.ts` with the client. Changing a CHECK rebuilds `works`, and `DROP TABLE works` cascades to `entries` (drizzle's `foreign_keys=OFF` is ignored inside its migration transaction), so keep the entries backup from `0001_drop_tmdb.sql` and test on a copy of the database first.
-- Let each source client say which credit its search's creator field filters by (e.g. `creatorFilter?: Property`), so the search form can label the field from it ("Artist", "Author") and hide it for sources that can't filter, like TMDB. The field is a generic "Creator" until then.
+- Let each source define the search parameters it supports (e.g. which credit its creator text matches), so the search form shows only those fields, labeled to match ("Artist", "Author"). Until then the form has a generic "Creator" field, which sources that can't filter by creator (like TMDB) ignore.
 - Decide what a show's byline shows. A byline chosen per medium can't tell anime (studio) from live action (creators), so it may need to depend on the `form` property, or show the first credit that has names.
 
 ## Robustness

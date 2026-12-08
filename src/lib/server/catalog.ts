@@ -16,8 +16,8 @@ const clients: Record<Source, SourceClient> = {
 	openlibrary
 };
 
-export function searchWorks(medium: Medium, query: SearchQuery) {
-	return clients[sourceForMedium[medium]].search(query);
+export function searchWorks(query: SearchQuery) {
+	return clients[sourceForMedium[query.medium]].search(query);
 }
 
 const lookupCache = new LRUCache<string, LookupResult, { source: Source; externalId: string }>({

@@ -1,7 +1,11 @@
-import type { Properties, Source } from '#lib/domain.ts';
+import type { Medium, Properties, Source } from '#lib/domain.ts';
 import type { WorkFields } from '#lib/server/db/schema.ts';
 
-export type SearchQuery = { title: string; creator?: string };
+/**
+ * What to search for. The medium matters to sources with more than one, e.g.
+ * TMDB's shows and movies; the others can ignore it.
+ */
+export type SearchQuery = { medium: Medium; title: string; creator?: string };
 
 /**
  * A work as a search lists it. It can know less than a full lookup, e.g. a

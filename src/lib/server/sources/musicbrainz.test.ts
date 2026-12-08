@@ -58,7 +58,7 @@ describe('the fetcher', () => {
 describe('search', () => {
 	it('searches album and EP release groups by title', async () => {
 		respond({ 'release-groups': [] });
-		await musicbrainz.search({ title: 'kid a' });
+		await musicbrainz.search({ medium: 'album', title: 'kid a' });
 
 		const url = new URL(get.mock.calls[0][0]);
 		expect(url.origin + url.pathname).toBe('https://musicbrainz.org/ws/2/release-group');
@@ -67,7 +67,7 @@ describe('search', () => {
 
 	it('adds the artist when given', async () => {
 		respond({ 'release-groups': [] });
-		await musicbrainz.search({ title: 'kid a', creator: 'radiohead' });
+		await musicbrainz.search({ medium: 'album', title: 'kid a', creator: 'radiohead' });
 
 		expect(sentQuery()).toBe(
 			'releasegroup:"kid a" AND (primarytype:album OR primarytype:ep) AND artist:"radiohead"'
@@ -76,7 +76,7 @@ describe('search', () => {
 
 	it('escapes quotes and backslashes in user text', async () => {
 		respond({ 'release-groups': [] });
-		await musicbrainz.search({ title: 'say "hi" \\ now' });
+		await musicbrainz.search({ medium: 'album', title: 'say "hi" \\ now' });
 
 		expect(sentQuery()).toMatch(/^releasegroup:"say \\"hi\\" \\\\ now" AND/);
 	});
@@ -84,7 +84,7 @@ describe('search', () => {
 	it('returns each result as a search result', async () => {
 		respond({ 'release-groups': [releaseGroup()] });
 
-		expect(await musicbrainz.search({ title: 'kid a' })).toEqual([
+		expect(await musicbrainz.search({ medium: 'album', title: 'kid a' })).toEqual([
 			{
 				source: 'musicbrainz',
 				externalId: kidAId,
@@ -98,7 +98,7 @@ describe('search', () => {
 
 	it('throws when the response has no results list', async () => {
 		respond({ count: 0 });
-		await expect(musicbrainz.search({ title: 'kid a' })).rejects.toThrow('Unexpected response shape');
+		await expect(musicbrainz.search({ medium: 'album', title: 'kid a' })).rejects.toThrow('Unexpected response shape');
 	});
 });
 

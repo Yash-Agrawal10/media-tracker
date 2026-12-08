@@ -72,7 +72,7 @@ describe('the fetcher', () => {
 describe('search', () => {
 	it('searches by title, asking only for the fields it reads', async () => {
 		respondWithDocs();
-		await openlibrary.search({ title: 'dune' });
+		await openlibrary.search({ medium: 'book', title: 'dune' });
 
 		const url = sentUrl();
 		expect(url.origin + url.pathname).toBe('https://openlibrary.org/search.json');
@@ -85,7 +85,7 @@ describe('search', () => {
 
 	it('adds the author when given', async () => {
 		respondWithDocs();
-		await openlibrary.search({ title: 'dune', creator: 'herbert' });
+		await openlibrary.search({ medium: 'book', title: 'dune', creator: 'herbert' });
 
 		expect(sentUrl().searchParams.get('author')).toBe('herbert');
 	});
@@ -93,7 +93,7 @@ describe('search', () => {
 	it('returns each result as a search result', async () => {
 		respondWithDocs(doc());
 
-		expect(await openlibrary.search({ title: 'dune' })).toEqual([
+		expect(await openlibrary.search({ medium: 'book', title: 'dune' })).toEqual([
 			{
 				source: 'openlibrary',
 				externalId: duneId,
@@ -107,7 +107,7 @@ describe('search', () => {
 
 	it('throws when the response has no results list', async () => {
 		respond({ numFound: 0 });
-		await expect(openlibrary.search({ title: 'dune' })).rejects.toThrow('Unexpected response shape');
+		await expect(openlibrary.search({ medium: 'book', title: 'dune' })).rejects.toThrow('Unexpected response shape');
 	});
 });
 

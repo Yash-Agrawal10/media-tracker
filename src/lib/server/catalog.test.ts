@@ -29,17 +29,17 @@ beforeEach(() => {
 describe('searchWorks', () => {
 	it('searches MusicBrainz for albums', async () => {
 		albums.search.mockResolvedValue([]);
-		await searchWorks('album', { title: 'kid a' });
+		await searchWorks({ medium: 'album', title: 'kid a' });
 
-		expect(albums.search).toHaveBeenCalledWith({ title: 'kid a' });
+		expect(albums.search).toHaveBeenCalledWith({ medium: 'album', title: 'kid a' });
 		expect(books.search).not.toHaveBeenCalled();
 	});
 
 	it('searches Open Library for books', async () => {
 		books.search.mockResolvedValue([]);
-		await searchWorks('book', { title: 'dune' });
+		await searchWorks({ medium: 'book', title: 'dune' });
 
-		expect(books.search).toHaveBeenCalledWith({ title: 'dune' });
+		expect(books.search).toHaveBeenCalledWith({ medium: 'book', title: 'dune' });
 		expect(albums.search).not.toHaveBeenCalled();
 	});
 });

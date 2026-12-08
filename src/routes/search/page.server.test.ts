@@ -29,6 +29,22 @@ describe('load', () => {
 		expect(albums.search).not.toHaveBeenCalled();
 	});
 
+	it('searches the medium for the title and creator, trimmed', async () => {
+		albums.search.mockResolvedValue([]);
+		await search('medium=album&title=%20kid%20a%20&creator=radiohead');
+		expect(albums.search).toHaveBeenCalledWith({
+			medium: 'album',
+			title: 'kid a',
+			creator: 'radiohead'
+		});
+	});
+
+	it('leaves out an empty creator', async () => {
+		albums.search.mockResolvedValue([]);
+		await search('medium=album&title=kid&creator=');
+		expect(albums.search).toHaveBeenCalledWith({ medium: 'album', title: 'kid' });
+	});
+
 	it('attaches the entry of results already in the library', async () => {
 		const tracked = testWork({ externalId: 'tracked' });
 		const finished = { status: 'finished', rating: null, finished: null, notes: null } as const;

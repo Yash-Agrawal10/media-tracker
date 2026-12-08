@@ -17,7 +17,9 @@ export const load: PageServerLoad = async ({ url }) => {
 	// Without an explicit medium and title there's no search yet (null), as opposed
 	// to a search with no results ([]).
 	const found =
-		mediumParam && title ? await searchWorks(medium, { title, creator: creator || undefined }) : null;
+		mediumParam && title
+			? await searchWorks({ medium, title, creator: creator || undefined })
+			: null;
 
 	const tracked = findEntries(sourceForMedium[medium], found?.map((r) => r.externalId) ?? []);
 	const results =
