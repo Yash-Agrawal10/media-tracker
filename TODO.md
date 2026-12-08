@@ -6,7 +6,6 @@ Planned and deferred work, roughly in priority order within each section.
 
 - Order search results by popularity, e.g. ListenBrainz listen counts.
 - Show a sharper cover on the work page (500px instead of 250px).
-- Store full release dates where sources have them (MusicBrainz, TMDB), so the Released sort orders works within a year. Open Library only gives a year without per-edition lookups.
 - Mix types in one library grid when sorting by date or rating, with each cover fit inside a same-sized box so rows stay even.
 
 ## Sources

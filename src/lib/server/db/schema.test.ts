@@ -29,6 +29,16 @@ describe('works', () => {
 		);
 	});
 
+	it.each(['2000', '2000-10', '2000-10-02'])('accepts the release date %s', (released) => {
+		expect(() => db.insert(works).values(testWork({ released })).run()).not.toThrow();
+	});
+
+	it.each(['00', '2000-13', '2000-02-30', ''])('rejects the release date %j', (released) => {
+		expect(() => db.insert(works).values(testWork({ released })).run()).toThrow(
+			/CHECK constraint failed: works_released/
+		);
+	});
+
 	it('rejects the same external ID twice from one source', () => {
 		db.insert(works).values(testWork()).run();
 		expect(() => db.insert(works).values(testWork()).run()).toThrow(/UNIQUE constraint failed/);
@@ -64,12 +74,23 @@ describe('entries', () => {
 		expect(() => insertEntry({ rating: null, date: null, notes: null })).not.toThrow();
 	});
 
-	it.each(['2024', '2024-03', '2024-03-15'])('accepts the date %s', (date) => {
+	it.each(['2024', '2024-03', '2024-03-15', '2024-02-29'])('accepts the date %s', (date) => {
 		expect(() => insertEntry({ date })).not.toThrow();
 	});
 
-	// The database only checks the shape. Real-date checks happen in the form parser.
-	it.each(['2024-3', '24', 'march', '2024-03-15T10:00', '2024/03/15', ''])(
+	it.each([
+		'2024-3',
+		'24',
+		'march',
+		'2024-03-15T10:00',
+		'2024/03/15',
+		'',
+		'2024-13',
+		'2024-00',
+		'2024-02-30',
+		'2023-02-29',
+		'2024-01-00'
+	])(
 		'rejects the date %j',
 		(date) => {
 			expect(() => insertEntry({ date })).toThrow(/CHECK constraint failed: entries_date/);

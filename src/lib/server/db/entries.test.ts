@@ -208,7 +208,7 @@ describe('listEntries', () => {
 					externalId: 'kid-a',
 					title: 'Kid A',
 					creators: [{ id: 'artist-1', name: 'Radiohead' }],
-					year: 2000,
+					released: '2000',
 					coverUrl,
 					createdAt: expect.any(String),
 					updatedAt: expect.any(String)

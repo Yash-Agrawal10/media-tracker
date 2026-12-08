@@ -23,6 +23,20 @@ function oneOf(column: AnySQLiteColumn, values: readonly string[]): SQL {
 	return sql`${column} in (${sql.raw(values.map((v) => `'${v}'`).join(', '))})`;
 }
 
+/**
+ * A CHECK condition that the column holds a real partial date, matching
+ * `isPartialDate`. SQLite's `date()` rolls invalid days over like `Date.UTC`
+ * and gives NULL for an invalid month, so comparing with `is` (not `=`) fails
+ * on both instead of passing as NULL.
+ */
+function partialDate(column: AnySQLiteColumn): SQL {
+	return sql`${column} glob '[0-9][0-9][0-9][0-9]'
+		or (${column} glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]'
+			and date(${column} || '-01') is ${column} || '-01')
+		or (${column} glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+			and date(${column}) is ${column})`;
+}
+
 const timestamps = {
 	createdAt: text('created_at')
 		.notNull()
@@ -45,14 +59,16 @@ export const works = sqliteTable(
 		externalId: text('external_id').notNull(),
 		title: text('title').notNull(),
 		creators: text('creators', { mode: 'json' }).$type<Creator[]>().notNull(),
-		year: integer('year'),
+		// When the work first came out, as a partial date.
+		released: text('released'),
 		coverUrl: text('cover_url'),
 		...timestamps
 	},
 	(t) => [
 		uniqueIndex('works_source_external_id').on(t.source, t.externalId),
 		check('works_medium', oneOf(t.medium, mediums)),
-		check('works_source', oneOf(t.source, sources))
+		check('works_source', oneOf(t.source, sources)),
+		check('works_released', partialDate(t.released))
 	]
 );
 
@@ -83,12 +99,7 @@ export const entries = sqliteTable(
 	(t) => [
 		check('entries_status', oneOf(t.status, statuses)),
 		check('entries_rating', oneOf(t.rating, ratings)),
-		check(
-			'entries_date',
-			sql`${t.date} glob '[0-9][0-9][0-9][0-9]'
-				or ${t.date} glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]'
-				or ${t.date} glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'`
-		)
+		check('entries_date', partialDate(t.date))
 	]
 );
 

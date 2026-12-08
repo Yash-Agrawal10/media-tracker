@@ -2,6 +2,7 @@
 	import StatusPill from '#lib/components/StatusPill.svelte';
 	import WorkCard from '#lib/components/WorkCard.svelte';
 	import { appName, creatorLabels, mediumLabels, mediums } from '#lib/domain.ts';
+	import { yearOf } from '#lib/partial-date.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -69,8 +70,8 @@
 					{#if result.entry}
 						<StatusPill status={result.entry.status} />
 					{/if}
-					{#if result.year}
-						<span>{result.year}</span>
+					{#if result.released}
+						<span>{yearOf(result.released)}</span>
 					{/if}
 				</WorkCard>
 			</li>

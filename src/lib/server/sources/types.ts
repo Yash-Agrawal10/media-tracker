@@ -12,7 +12,7 @@ export type SearchResult = {
 	externalId: string;
 	title: string;
 	creators: string[];
-	year: number | null;
+	released: string | null;
 	coverUrl: string | null;
 };
 
@@ -36,7 +36,7 @@ export function toSearchResult(work: WorkFields): SearchResult {
 		externalId: work.externalId,
 		title: work.title,
 		creators: work.creators.map((c) => c.name),
-		year: work.year,
+		released: work.released,
 		coverUrl: work.coverUrl
 	};
 }
@@ -47,7 +47,7 @@ export function toLookupResult(work: WorkFields): LookupResult {
 		source: work.source,
 		title: work.title,
 		creators: work.creators,
-		year: work.year,
+		released: work.released,
 		coverUrl: work.coverUrl
 	};
 }

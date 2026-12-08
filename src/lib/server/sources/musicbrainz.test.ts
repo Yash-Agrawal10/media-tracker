@@ -90,7 +90,7 @@ describe('search', () => {
 				externalId: kidAId,
 				title: 'Kid A',
 				creators: ['Radiohead'],
-				year: 2000,
+				released: '2000-10-02',
 				coverUrl: `https://coverartarchive.org/release-group/${kidAId}/front-250`
 			}
 		]);
@@ -120,7 +120,7 @@ describe('lookup', () => {
 			source: 'musicbrainz',
 			title: 'Kid A',
 			creators: [{ id: 'artist-1', name: 'Radiohead' }],
-			year: 2000,
+			released: '2000-10-02',
 			coverUrl: `https://coverartarchive.org/release-group/${kidAId}/front-250`
 		});
 	});
@@ -190,16 +190,19 @@ describe('lookup', () => {
 		});
 	});
 
-	describe('year', () => {
+	describe('released', () => {
 		it.each([
-			['2000-10-02', 2000],
-			['2000-10', 2000],
-			['2000', 2000],
+			['2000-10-02', '2000-10-02'],
+			['2000-10', '2000-10'],
+			['2000', '2000'],
+			['2000-10-32', '2000-10'],
+			['2000-13-01', '2000'],
 			['', null],
+			['unknown', null],
 			[undefined, null]
-		])('reads %j as %j', async (date, year) => {
+		])('reads %j as %j', async (date, released) => {
 			respond(releaseGroup({ 'first-release-date': date }));
-			expect((await musicbrainz.lookup(kidAId))?.year).toBe(year);
+			expect((await musicbrainz.lookup(kidAId))?.released).toBe(released);
 		});
 	});
 

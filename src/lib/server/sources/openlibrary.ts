@@ -1,4 +1,5 @@
 import { API_CONTACT } from '$app/env/private';
+import { isPartialDate } from '#lib/partial-date.ts';
 import type { Creator, WorkFields } from '#lib/server/db/schema.ts';
 import { isRecord } from '#lib/type-guards.ts';
 import { createFetcher } from './http';
@@ -79,10 +80,16 @@ function toWorkFields(doc: unknown): WorkFields {
 		externalId,
 		title: doc.title,
 		creators: toCreators(doc.author_key, doc.author_name),
-		year: typeof year === 'number' ? year : null,
+		released: typeof year === 'number' ? toReleased(year) : null,
 		// Only works with a cover have a cover ID, so this never points at a missing image.
 		coverUrl: typeof coverId === 'number' ? coverUrl(coverId) : null
 	};
+}
+
+/** Open Library only gives a year. Ancient works have fewer digits, e.g. 380. */
+function toReleased(year: number): string | null {
+	const released = String(year).padStart(4, '0');
+	return isPartialDate(released) ? released : null;
 }
 
 /**

@@ -55,7 +55,7 @@ const duneWork = {
 	source: 'openlibrary',
 	title: 'Dune',
 	creators: [{ id: 'OL79034A', name: 'Frank Herbert' }],
-	year: 1965,
+	released: '1965',
 	coverUrl: 'https://covers.openlibrary.org/b/id/11481354-M.jpg'
 };
 
@@ -99,7 +99,7 @@ describe('search', () => {
 				externalId: duneId,
 				title: 'Dune',
 				creators: ['Frank Herbert'],
-				year: 1965,
+				released: '1965',
 				coverUrl: 'https://covers.openlibrary.org/b/id/11481354-M.jpg'
 			}
 		]);
@@ -177,9 +177,14 @@ describe('lookup', () => {
 			]);
 		});
 
-		it('has no year when the first publish year is unknown', async () => {
-			respondWithDocs(doc({ first_publish_year: undefined }));
-			expect((await openlibrary.lookup(duneId))?.year).toBeNull();
+		it.each([
+			[380, '0380'],
+			[undefined, null],
+			[-380, null],
+			[12345, null]
+		])('reads the first publish year %j as %j', async (year, released) => {
+			respondWithDocs(doc({ first_publish_year: year }));
+			expect((await openlibrary.lookup(duneId))?.released).toBe(released);
 		});
 
 		it('has no cover URL when the work has no cover', async () => {

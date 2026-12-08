@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { partialDatePattern } from '#lib/domain.ts';
 import { parseEntryForm } from './entry-form';
 
 // A submission like the real form's, where every field is present.
@@ -83,36 +82,9 @@ describe('parseEntryForm', () => {
 			expect(parsedEntry({ date: '   ' }).date).toBeNull();
 		});
 
-		it.each([
-			['2024-3', 'single-digit month'],
-			['24', 'two-digit year'],
-			['2024/03/15', 'wrong separator'],
-			['2024-03-15T10:00', 'time included'],
-			['2024-13', 'month 13'],
-			['2024-00', 'month 0'],
-			['2024-02-30', 'February 30'],
-			['2023-02-29', 'February 29 outside a leap year'],
-			['2024-04-31', 'April 31'],
-			['2024-01-00', 'day 0'],
-			['march', 'not a date']
-		])('rejects %s (%s)', (date) => {
+		// Which dates are real is tested with `isPartialDate`.
+		it.each(['2024-3', '2024-02-30'])('rejects %s with a message', (date) => {
 			expect(errorFor(submit({ date }))).toMatch(/^Date must be a real date/);
-		});
-
-		// The form shares the parser's pattern. Browsers match it against the whole
-		// value with the v flag, and only check the shape: real dates are the
-		// parser's job, so e.g. 2024-13 passes the browser but not the parser.
-		describe('in the browser', () => {
-			const browserAccepts = (date: string) =>
-				new RegExp(`^(?:${partialDatePattern})$`, 'v').test(date);
-
-			it.each(['2024', '2024-03', '2024-03-15', '2024-13'])('accepts the shape of %s', (date) => {
-				expect(browserAccepts(date)).toBe(true);
-			});
-
-			it.each(['2024-3', '24', '2024/03/15', '2024-03-15T10:00', 'march'])('rejects %s', (date) => {
-				expect(browserAccepts(date)).toBe(false);
-			});
 		});
 	});
 

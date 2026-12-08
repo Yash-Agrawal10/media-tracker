@@ -32,7 +32,7 @@ export function testWork(overrides: Partial<WorkFields> = {}): WorkFields {
 		externalId: 'work-1',
 		title: 'Kid A',
 		creators: [{ id: 'artist-1', name: 'Radiohead' }],
-		year: 2000,
+		released: '2000',
 		coverUrl: null,
 		...overrides
 	};

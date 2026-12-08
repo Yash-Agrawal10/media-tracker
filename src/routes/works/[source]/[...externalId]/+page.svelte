@@ -2,6 +2,7 @@
 	import Cover from '#lib/components/Cover.svelte';
 	import StatusPill from '#lib/components/StatusPill.svelte';
 	import { appName, mediumLabels } from '#lib/domain.ts';
+	import { yearOf } from '#lib/partial-date.ts';
 	import EntryForm from './EntryForm.svelte';
 	import type { PageProps } from './$types';
 
@@ -28,7 +29,7 @@
 
 	<div class="content">
 		<section class="details">
-			<p class="medium">{mediumLabels[data.work.medium]}{data.work.year ? ` · ${data.work.year}` : ''}</p>
+			<p class="medium">{mediumLabels[data.work.medium]}{data.work.released ? ` · ${yearOf(data.work.released)}` : ''}</p>
 			<h1>{data.work.title}</h1>
 			{#if data.work.creators.length > 0}
 				<p class="creators">{data.work.creators.map((c) => c.name).join(', ')}</p>

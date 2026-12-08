@@ -1,4 +1,5 @@
-import { partialDatePattern, ratings, statuses } from '#lib/domain.ts';
+import { ratings, statuses } from '#lib/domain.ts';
+import { isPartialDate } from '#lib/partial-date.ts';
 import type { EntryFields } from '#lib/server/db/schema.ts';
 import { isOneOf } from '#lib/type-guards.ts';
 import { textField } from '#lib/server/form-data.ts';
@@ -32,23 +33,9 @@ export function parseEntryForm(formData: FormData): ParseEntryFormResult {
 	if (rating !== null && !isOneOf(ratings, rating)) {
 		return { ok: false, message: 'Invalid rating.' };
 	}
-	if (date !== null && !isValidDate(date)) {
+	if (date !== null && !isPartialDate(date)) {
 		return { ok: false, message: 'Date must be a real date like 2024, 2024-03 or 2024-03-15.' };
 	}
 
 	return { ok: true, entry: { status, rating, date, notes } };
-}
-
-const datePattern = new RegExp(`^${partialDatePattern}$`);
-
-/**
- * Date.UTC rolls invalid days over (2024-02-30 becomes March 1), so a changed
- * month or day means the input wasn't a real date.
- */
-function isValidDate(date: string): boolean {
-	const match = datePattern.exec(date);
-	if (!match) return false;
-	const [, year, month = '01', day = '01'] = match;
-	const parsed = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
-	return parsed.getUTCMonth() === Number(month) - 1 && parsed.getUTCDate() === Number(day);
 }

@@ -13,13 +13,6 @@ export type Source = (typeof sources)[number];
 export type Status = (typeof statuses)[number];
 export type Rating = (typeof ratings)[number];
 
-/**
- * A partial ISO date, "2024", "2024-03" or "2024-03-15", capturing the year,
- * month and day. A string rather than a RegExp so a form can also use it as an
- * input's `pattern`, which browsers match against the whole value.
- */
-export const partialDatePattern = String.raw`(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?`;
-
 // How each value is shown in the UI, separate from what's stored.
 export const mediumLabels: Record<Medium, string> = {
 	album: 'Album',

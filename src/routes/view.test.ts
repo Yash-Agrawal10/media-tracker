@@ -41,10 +41,10 @@ describe('viewHref', () => {
 describe('arrange', () => {
 	// Newest first, as the library lists them.
 	const entries = [
-		{ status: 'finished', rating: 'liked', date: '2024-03', work: { title: 'Blonde', medium: 'album', year: 2016 } },
-		{ status: 'in_progress', rating: null, date: null, work: { title: 'Jade City', medium: 'book', year: 2017 } },
-		{ status: 'finished', rating: 'loved', date: '2023', work: { title: 'Kid A', medium: 'album', year: 2000 } },
-		{ status: 'planned', rating: 'liked', date: '2024-11-02', work: { title: 'Amnesiac', medium: 'album', year: null } }
+		{ status: 'finished', rating: 'liked', date: '2024-03', work: { title: 'Blonde', medium: 'album', released: '2016-08-20' } },
+		{ status: 'in_progress', rating: null, date: null, work: { title: 'Jade City', medium: 'book', released: '2017' } },
+		{ status: 'finished', rating: 'loved', date: '2023', work: { title: 'Kid A', medium: 'album', released: '2000-10-02' } },
+		{ status: 'planned', rating: 'liked', date: '2024-11-02', work: { title: 'Amnesiac', medium: 'album', released: null } }
 	] as const;
 	const titles = (view: Partial<View>) =>
 		arrange([...entries], { ...everything, ...view }).map((e) => e.work.title);
@@ -71,7 +71,7 @@ describe('arrange', () => {
 		expect(titles({ sort: 'date' })).toEqual(['Amnesiac', 'Blonde', 'Kid A', 'Jade City']);
 	});
 
-	it('sorts by release year, newest first, unknown last', () => {
+	it('sorts by release date, newest first, unknown last', () => {
 		expect(titles({ sort: 'released' })).toEqual(['Jade City', 'Blonde', 'Kid A', 'Amnesiac']);
 	});
 
@@ -98,7 +98,7 @@ describe('arrange', () => {
 			]);
 		});
 
-		it('sorts by release year, oldest first, unknown still last', () => {
+		it('sorts by release date, oldest first, unknown still last', () => {
 			expect(titles({ sort: 'released', reverse: true })).toEqual([
 				'Kid A',
 				'Blonde',

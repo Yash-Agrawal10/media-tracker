@@ -5,7 +5,8 @@ removes its entry. Posts to the page's add, update and delete actions.
 -->
 <script lang="ts">
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { partialDatePattern, ratingLabels, ratings, statusLabels, statuses } from '#lib/domain.ts';
+	import { ratingLabels, ratings, statusLabels, statuses } from '#lib/domain.ts';
+	import { partialDatePattern } from '#lib/partial-date.ts';
 	import type { EntryFields } from '#lib/server/db/schema.ts';
 
 	let {

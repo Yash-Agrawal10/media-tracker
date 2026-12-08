@@ -57,7 +57,7 @@ export function viewHref(view: View): string {
 
 // The fields each function below reads, so its tests can pass small objects.
 type Arrangeable = Pick<Entry, 'status' | 'rating' | 'date'> & {
-	work: Pick<Work, 'medium' | 'title' | 'year'>;
+	work: Pick<Work, 'medium' | 'title' | 'released'>;
 };
 type WithMedium = { work: Pick<Work, 'medium'> };
 
@@ -69,6 +69,12 @@ function missingLast<T>(a: T | null, b: T | null, compare: (a: T, b: T) => numbe
 
 const rank = (rating: Rating) => ratings.indexOf(rating);
 
+/**
+ * Partial ISO dates compare as text. A less precise date sorts as the earliest
+ * in its period, e.g. "2024" before "2024-03".
+ */
+const newestFirst = (a: string, b: string) => b.localeCompare(a);
+
 /** Each compares in its usual direction, flipped when `dir` is -1. */
 const comparators: Record<Sort, (a: Arrangeable, b: Arrangeable, dir: number) => number> = {
 	// Entries arrive newest first, so keeping their order is enough.
@@ -76,10 +82,11 @@ const comparators: Record<Sort, (a: Arrangeable, b: Arrangeable, dir: number) =>
 	// Best first.
 	rating: (a, b, dir) => missingLast(a.rating, b.rating, (x, y) => dir * (rank(x) - rank(y))),
 	title: (a, b, dir) => dir * a.work.title.localeCompare(b.work.title),
-	// Newest first. Dates are ISO strings, so they compare as text.
-	date: (a, b, dir) => missingLast(a.date, b.date, (x, y) => dir * y.localeCompare(x)),
-	// The work's release year, newest first.
-	released: (a, b, dir) => missingLast(a.work.year, b.work.year, (x, y) => dir * (y - x))
+	// Newest first.
+	date: (a, b, dir) => missingLast(a.date, b.date, (x, y) => dir * newestFirst(x, y)),
+	// When the work came out, newest first.
+	released: (a, b, dir) =>
+		missingLast(a.work.released, b.work.released, (x, y) => dir * newestFirst(x, y))
 };
 
 function matchesMedium(entry: WithMedium, view: View): boolean {

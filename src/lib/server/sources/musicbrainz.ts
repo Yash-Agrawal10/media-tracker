@@ -1,4 +1,5 @@
 import { API_CONTACT } from '$app/env/private';
+import { isPartialDate } from '#lib/partial-date.ts';
 import type { Creator, WorkFields } from '#lib/server/db/schema.ts';
 import { isRecord } from '#lib/type-guards.ts';
 import { createFetcher } from './http';
@@ -79,8 +80,12 @@ function toWorkFields(group: unknown): WorkFields {
 		throw unexpected();
 	}
 	// Partial dates like "2000" or "2000-10" are allowed, and unknown ones are "".
+	// Keeps as much of the date as is valid, e.g. the year of "2000-13-01".
 	const date = group['first-release-date'];
-	const year = typeof date === 'string' && /^\d{4}/.test(date) ? Number(date.slice(0, 4)) : null;
+	const released =
+		typeof date === 'string'
+			? ([date, date.slice(0, 7), date.slice(0, 4)].find(isPartialDate) ?? null)
+			: null;
 
 	return {
 		medium: 'album',
@@ -88,7 +93,7 @@ function toWorkFields(group: unknown): WorkFields {
 		externalId: group.id,
 		title: group.title,
 		creators: toCreators(group['artist-credit']),
-		year,
+		released,
 		coverUrl: coverUrl(group.id)
 	};
 }
