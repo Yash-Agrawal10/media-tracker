@@ -2,6 +2,7 @@
 	import '../app.css';
 	import { navigating, page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
+	import tmdbLogo from '#lib/assets/tmdb.svg';
 	import { appName } from '#lib/domain.ts';
 	import type { LayoutProps } from './$types';
 
@@ -41,6 +42,14 @@
 <main>
 	{@render children()}
 </main>
+
+<!-- TMDB's terms require its logo and this notice wherever its data is used. -->
+<footer>
+	<a href="https://www.themoviedb.org" title="The Movie Database (TMDB)">
+		<img src={tmdbLogo} alt="TMDB" width="90" height="12" />
+	</a>
+	<p>This app uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p>
+</footer>
 
 <style>
 	/* Stays at the top while scrolling, with content blurred behind it. */
@@ -140,5 +149,23 @@
 	main {
 		padding-top: var(--space-8);
 		padding-bottom: var(--space-8);
+	}
+
+	/* Small and muted: it's required, but less prominent than the app itself. */
+	footer {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-4);
+		align-items: center;
+		max-width: var(--page-width);
+		margin: 0 auto;
+		padding: var(--space-6);
+		border-top: 1px solid var(--border);
+		color: var(--text-muted);
+		font-size: var(--text-sm);
+	}
+
+	footer p {
+		margin: 0;
 	}
 </style>

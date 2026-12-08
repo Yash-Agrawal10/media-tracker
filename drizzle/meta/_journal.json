@@ -50,6 +50,13 @@
       "when": 1796701488746,
       "tag": "0006_date_to_finished",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796702910053,
+      "tag": "0007_add_shows",
+      "breakpoints": true
     }
   ]
 }

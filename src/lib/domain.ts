@@ -3,8 +3,8 @@
 
 export const appName = 'Media Tracker';
 
-export const mediums = ['album', 'book'] as const;
-export const sources = ['musicbrainz', 'openlibrary'] as const;
+export const mediums = ['album', 'book', 'show'] as const;
+export const sources = ['musicbrainz', 'openlibrary', 'tmdb'] as const;
 export const statuses = ['planned', 'in_progress', 'finished', 'dropped'] as const;
 export const ratings = ['loved', 'liked', 'fine', 'disliked'] as const;
 
@@ -26,7 +26,9 @@ export type Credit = { id: string; name: string };
  */
 export const propertyKinds = {
 	artist: 'credit',
-	author: 'credit'
+	author: 'credit',
+	creator: 'credit',
+	company: 'credit'
 } as const;
 
 export type Property = keyof typeof propertyKinds;
@@ -37,24 +39,33 @@ type PropertyValues = { credit: Credit[] };
 /** A work's properties as stored, built from `propertyKinds`. */
 export type Properties = { [P in Property]?: PropertyValues[(typeof propertyKinds)[P]] };
 
-/** The credits a work's byline shows, e.g. under its title on a card. */
+/**
+ * The credits a work's byline can show, e.g. under its title on a card. It
+ * shows the first that has any names, so a show without creators (e.g. anime
+ * on TMDB) shows its companies instead.
+ */
 export const bylineProperties: Record<Medium, Property[]> = {
 	album: ['artist'],
-	book: ['author']
+	book: ['author'],
+	show: ['creator', 'company']
 };
 
 // How each value is shown in the UI, separate from what's stored.
 export const mediumLabels: Record<Medium, string> = {
 	album: 'Album',
-	book: 'Book'
+	book: 'Book',
+	show: 'Show'
 };
 export const mediumPluralLabels: Record<Medium, string> = {
 	album: 'Albums',
-	book: 'Books'
+	book: 'Books',
+	show: 'Shows'
 };
 export const propertyLabels: Record<Property, string> = {
 	artist: 'Artist',
-	author: 'Author'
+	author: 'Author',
+	creator: 'Creator',
+	company: 'Company'
 };
 export const statusLabels: Record<Status, string> = {
 	planned: 'Planned',
@@ -69,8 +80,9 @@ export const ratingLabels: Record<Rating, string> = {
 	disliked: 'Disliked'
 };
 
-/** Width divided by height of each medium's covers: square albums and portrait books. */
+/** Width divided by height of each medium's covers: square albums, portrait books and posters. */
 export const coverAspect: Record<Medium, number> = {
 	album: 1,
-	book: 2 / 3
+	book: 2 / 3,
+	show: 2 / 3
 };

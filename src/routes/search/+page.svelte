@@ -40,7 +40,7 @@
 </form>
 
 {#if data.results === null}
-	<p class="hint">Search albums from MusicBrainz and books from Open Library.</p>
+	<p class="hint">Search albums from MusicBrainz, books from Open Library and shows from TMDB.</p>
 {:else if data.results.length === 0}
 	<div class="empty card">
 		<h2>No results</h2>

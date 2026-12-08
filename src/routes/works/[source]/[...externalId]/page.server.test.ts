@@ -12,6 +12,7 @@ const albums = vi.hoisted(() => ({
 }));
 vi.mock('#lib/server/sources/musicbrainz.ts', () => ({ musicbrainz: albums }));
 vi.mock('#lib/server/sources/openlibrary.ts', () => ({ openlibrary: {} }));
+vi.mock('#lib/server/sources/tmdb.ts', () => ({ tmdb: {} }));
 vi.mock('$app/env/private', () => ({ DATABASE_URL: ':memory:' }));
 useTestDatabase();
 

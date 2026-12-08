@@ -11,5 +11,9 @@ export const variables = defineEnvVars({
 	API_CONTACT: {
 		description: 'Email sent to external APIs in the User-Agent, as they ask for a contact.',
 		schema: required
+	},
+	TMDB_TOKEN: {
+		description: "TMDB's API Read Access Token, from your TMDB account's API settings.",
+		schema: required
 	}
 });

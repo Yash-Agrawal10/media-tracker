@@ -4,20 +4,21 @@ import { testWork } from './db/test-helpers';
 import type { SourceClient } from './sources/types';
 
 // The real source clients are replaced by fakes whose answers each test sets.
-const { albums, books } = vi.hoisted(() => {
+const { albums, books, shows } = vi.hoisted(() => {
 	const fakeClient = () => ({
 		search: vi.fn<SourceClient['search']>(),
 		lookup: vi.fn<SourceClient['lookup']>()
 	});
-	return { albums: fakeClient(), books: fakeClient() };
+	return { albums: fakeClient(), books: fakeClient(), shows: fakeClient() };
 });
 vi.mock('./sources/musicbrainz', () => ({ musicbrainz: albums }));
 vi.mock('./sources/openlibrary', () => ({ openlibrary: books }));
+vi.mock('./sources/tmdb', () => ({ tmdb: shows }));
 // The test helpers open a database connection, so point it at memory.
 vi.mock('$app/env/private', () => ({ DATABASE_URL: ':memory:' }));
 
 beforeEach(() => {
-	for (const fake of [albums, books]) {
+	for (const fake of [albums, books, shows]) {
 		fake.search.mockReset();
 		fake.lookup.mockReset();
 	}
@@ -40,6 +41,14 @@ describe('searchWorks', () => {
 		await searchWorks({ medium: 'book', title: 'dune' });
 
 		expect(books.search).toHaveBeenCalledWith({ medium: 'book', title: 'dune' });
+		expect(albums.search).not.toHaveBeenCalled();
+	});
+
+	it('searches TMDB for shows', async () => {
+		shows.search.mockResolvedValue([]);
+		await searchWorks({ medium: 'show', title: 'frieren' });
+
+		expect(shows.search).toHaveBeenCalledWith({ medium: 'show', title: 'frieren' });
 		expect(albums.search).not.toHaveBeenCalled();
 	});
 });
