@@ -41,8 +41,7 @@ export const works = sqliteTable(
 		id: integer('id').primaryKey({ autoIncrement: true }),
 		type: text('type', { enum: workTypes }).notNull(),
 		source: text('source', { enum: sources }).notNull(),
-		// In the source's own format. TMDB IDs include the kind ("tv/1429") since
-		// TMDB numbers movies and shows separately.
+		// In the source's own format.
 		externalId: text('external_id').notNull(),
 		title: text('title').notNull(),
 		creators: text('creators', { mode: 'json' }).$type<Creator[]>().notNull(),

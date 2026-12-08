@@ -36,7 +36,7 @@ describe('works', () => {
 
 	it('allows the same external ID from different sources', () => {
 		db.insert(works).values(testWork({ source: 'musicbrainz', externalId: '1' })).run();
-		db.insert(works).values(testWork({ source: 'tmdb', externalId: '1' })).run();
+		db.insert(works).values(testWork({ source: 'openlibrary', externalId: '1' })).run();
 		expect(db.select().from(works).all()).toHaveLength(2);
 	});
 

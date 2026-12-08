@@ -3,8 +3,8 @@
 
 export const appName = 'Media Tracker';
 
-export const workTypes = ['album', 'book', 'anime'] as const;
-export const sources = ['musicbrainz', 'openlibrary', 'tmdb'] as const;
+export const workTypes = ['album', 'book'] as const;
+export const sources = ['musicbrainz', 'openlibrary'] as const;
 export const statuses = ['planned', 'in_progress', 'finished', 'dropped'] as const;
 export const ratings = ['loved', 'liked', 'fine', 'disliked'] as const;
 
@@ -23,19 +23,16 @@ export const partialDatePattern = String.raw`(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?`;
 // How each value is shown in the UI, separate from what's stored.
 export const workTypeLabels: Record<WorkType, string> = {
 	album: 'Album',
-	book: 'Book',
-	anime: 'Anime'
+	book: 'Book'
 };
 export const workTypePluralLabels: Record<WorkType, string> = {
 	album: 'Albums',
-	book: 'Books',
-	anime: 'Anime'
+	book: 'Books'
 };
 /** What a work's creators are called, e.g. in the search form. */
 export const creatorLabels: Record<WorkType, string> = {
 	album: 'Artist',
-	book: 'Author',
-	anime: 'Studio'
+	book: 'Author'
 };
 export const statusLabels: Record<Status, string> = {
 	planned: 'Planned',
@@ -50,9 +47,8 @@ export const ratingLabels: Record<Rating, string> = {
 	disliked: 'Disliked'
 };
 
-/** Width divided by height of each type's covers: square albums, portrait books and posters. */
+/** Width divided by height of each type's covers: square albums and portrait books. */
 export const coverAspect: Record<WorkType, number> = {
 	album: 1,
-	book: 2 / 3,
-	anime: 2 / 3
+	book: 2 / 3
 };

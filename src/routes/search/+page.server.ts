@@ -1,14 +1,15 @@
 import { error } from '@sveltejs/kit';
+import { workTypes } from '#lib/domain.ts';
 import { isOneOf } from '#lib/type-guards.ts';
-import { searchWorks, sourceForType, supportedTypes } from '#lib/server/catalog.ts';
+import { searchWorks, sourceForType } from '#lib/server/catalog.ts';
 import { findEntries } from '#lib/server/db/entries.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url }) => {
 	const typeParam = url.searchParams.get('type');
 	// The default only preselects the dropdown. It never triggers a search.
-	const type = typeParam ?? supportedTypes[0];
-	if (!isOneOf(supportedTypes, type)) error(400, `Unsupported type "${type}"`);
+	const type = typeParam ?? workTypes[0];
+	if (!isOneOf(workTypes, type)) error(400, `Unknown type "${type}"`);
 
 	const title = url.searchParams.get('title')?.trim() ?? '';
 	const creator = url.searchParams.get('creator')?.trim() ?? '';
@@ -25,5 +26,5 @@ export const load: PageServerLoad = async ({ url }) => {
 			entry: tracked.find((e) => e.work.externalId === result.externalId) ?? null
 		})) ?? null;
 
-	return { types: supportedTypes, query: { type, title, creator }, results };
+	return { query: { type, title, creator }, results };
 };

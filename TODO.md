@@ -11,7 +11,7 @@ Planned and deferred work, roughly in priority order within each section.
 
 ## Sources
 
-- Anime from TMDB.
+- Anime from TMDB: add `anime` and `tmdb` to `domain.ts` with the client. Changing a CHECK rebuilds `works`, and `DROP TABLE works` cascades to `entries` (drizzle's `foreign_keys=OFF` is ignored inside its migration transaction), so keep the entries backup from `0001_drop_tmdb.sql` and test on a copy of the database first.
 
 ## Robustness
 

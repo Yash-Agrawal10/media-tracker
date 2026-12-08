@@ -1,14 +1,14 @@
 import { error, fail } from '@sveltejs/kit';
-import type { Source } from '#lib/domain.ts';
+import { sources, type Source } from '#lib/domain.ts';
 import { isOneOf } from '#lib/type-guards.ts';
-import { lookupWork, supportedSources } from '#lib/server/catalog.ts';
+import { lookupWork } from '#lib/server/catalog.ts';
 import { deleteEntry, findEntry, insertEntry, updateEntry } from '#lib/server/db/entries.ts';
 import { upsertWork } from '#lib/server/db/works.ts';
 import { parseEntryForm } from '#lib/server/entry-form.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 function requireSource(source: string): Source {
-	if (!isOneOf(supportedSources, source)) error(404, `Unsupported source "${source}"`);
+	if (!isOneOf(sources, source)) error(404, `Unknown source "${source}"`);
 	return source;
 }
 

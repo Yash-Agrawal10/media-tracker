@@ -73,8 +73,8 @@ describe('load', () => {
 		expect(isHttpError(thrown) && thrown.status).toBe(404);
 	});
 
-	it('is a 404 for a source without a client', async () => {
-		const thrown = await loadPage('tmdb', 'tv/1').catch((e: unknown) => e);
+	it('is a 404 for an unknown source', async () => {
+		const thrown = await loadPage('spotify', '1').catch((e: unknown) => e);
 		expect(isHttpError(thrown) && thrown.status).toBe(404);
 	});
 });

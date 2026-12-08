@@ -1,7 +1,7 @@
 <script lang="ts">
 	import StatusPill from '#lib/components/StatusPill.svelte';
 	import WorkCard from '#lib/components/WorkCard.svelte';
-	import { appName, creatorLabels, workTypeLabels } from '#lib/domain.ts';
+	import { appName, creatorLabels, workTypeLabels, workTypes } from '#lib/domain.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -21,7 +21,7 @@
 
 <form class="search card" method="GET">
 	<select name="type" bind:value={type} aria-label="Type">
-		{#each data.types as option (option)}
+		{#each workTypes as option (option)}
 			<option value={option}>{workTypeLabels[option]}</option>
 		{/each}
 	</select>
