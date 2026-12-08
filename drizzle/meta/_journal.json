@@ -43,6 +43,13 @@
       "when": 1796700530622,
       "tag": "0005_creators_to_properties",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796701488746,
+      "tag": "0006_date_to_finished",
+      "breakpoints": true
     }
   ]
 }

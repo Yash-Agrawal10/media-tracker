@@ -140,5 +140,5 @@ Each entry has a dated title, then **Context** (what prompted it), **Decision** 
 ## 2026-12-07: An entry's date is when it was finished
 
 **Context:** The entry's `date` was meant as the finish date, but its name and the form didn't say so, and nothing stopped a date on a dropped entry.
-**Decision:** The column is `finished`, and it can only be set when the status is finished. The form rejects a date with any other status.
-**Why:** A name that says what the date is avoids ambiguity, especially next to a work's `released`. Rejecting rather than clearing a date means nothing typed is lost silently.
+**Decision:** The column is `finished`, and it can only be set when the status is finished, which a CHECK enforces. The form only shows the date while the status is finished, and the server rejects a date with any other status (e.g. sent before the page has fully loaded).
+**Why:** A name that says what the date is avoids ambiguity, especially next to a work's `released`. Hiding the field keeps an impossible combination from being entered at all. A date typed before switching away from finished is dropped on save, but visibly, since the field disappears. The server's check covers the form before its JavaScript runs.

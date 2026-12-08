@@ -19,7 +19,7 @@ beforeEach(() => {
 	albums.lookup.mockReset();
 });
 
-const planned = { status: 'planned', rating: null, date: null, notes: null } as const;
+const planned = { status: 'planned', rating: null, finished: null, notes: null } as const;
 
 // Only params are read, so the rest of the event is left out.
 async function loadPage(source: string, externalId: string) {
@@ -35,7 +35,7 @@ async function post(action: 'add' | 'update', externalId: string, fields: Record
 	return actions[action](event as Parameters<(typeof actions)[typeof action]>[0]);
 }
 
-const formFields = { status: 'planned', rating: '', date: '', notes: '' };
+const formFields = { status: 'planned', rating: '', finished: '', notes: '' };
 
 // The lookup cache lives for the whole file, so each test uses its own IDs.
 

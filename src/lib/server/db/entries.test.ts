@@ -19,8 +19,13 @@ afterEach(() => {
 	vi.useRealTimers();
 });
 
-const planned: EntryFields = { status: 'planned', rating: null, date: null, notes: null };
-const finished: EntryFields = { status: 'finished', rating: 'loved', date: '2024-03', notes: 'Great' };
+const planned: EntryFields = { status: 'planned', rating: null, finished: null, notes: null };
+const finished: EntryFields = {
+	status: 'finished',
+	rating: 'loved',
+	finished: '2024-03',
+	notes: 'Great'
+};
 
 // Timestamps come from the clock, so tests that compare them set it explicitly.
 function setTime(iso: string): void {

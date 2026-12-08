@@ -33,7 +33,7 @@ describe('viewHref', () => {
 	});
 
 	it('round-trips through parseView', () => {
-		const view: View = { medium: 'book', status: 'in_progress', sort: 'date', reverse: true };
+		const view: View = { medium: 'book', status: 'in_progress', sort: 'finished', reverse: true };
 		expect(parseView(new URL(viewHref(view), 'http://x').searchParams)).toEqual(view);
 	});
 });
@@ -41,10 +41,10 @@ describe('viewHref', () => {
 describe('arrange', () => {
 	// Newest first, as the library lists them.
 	const entries = [
-		{ status: 'finished', rating: 'liked', date: '2024-03', work: { title: 'Blonde', medium: 'album', released: '2016-08-20' } },
-		{ status: 'in_progress', rating: null, date: null, work: { title: 'Jade City', medium: 'book', released: '2017' } },
-		{ status: 'finished', rating: 'loved', date: '2023', work: { title: 'Kid A', medium: 'album', released: '2000-10-02' } },
-		{ status: 'planned', rating: 'liked', date: '2024-11-02', work: { title: 'Amnesiac', medium: 'album', released: null } }
+		{ status: 'finished', rating: 'liked', finished: '2024-03', work: { title: 'Blonde', medium: 'album', released: '2016-08-20' } },
+		{ status: 'in_progress', rating: null, finished: null, work: { title: 'Jade City', medium: 'book', released: '2017' } },
+		{ status: 'finished', rating: 'loved', finished: '2023', work: { title: 'Kid A', medium: 'album', released: '2000-10-02' } },
+		{ status: 'finished', rating: 'liked', finished: '2024-11-02', work: { title: 'Amnesiac', medium: 'album', released: null } }
 	] as const;
 	const titles = (view: Partial<View>) =>
 		arrange([...entries], { ...everything, ...view }).map((e) => e.work.title);
@@ -55,7 +55,7 @@ describe('arrange', () => {
 
 	it('filters by medium and status, together or alone', () => {
 		expect(titles({ medium: 'album' })).toEqual(['Blonde', 'Kid A', 'Amnesiac']);
-		expect(titles({ status: 'finished' })).toEqual(['Blonde', 'Kid A']);
+		expect(titles({ status: 'finished' })).toEqual(['Blonde', 'Kid A', 'Amnesiac']);
 		expect(titles({ medium: 'book', status: 'finished' })).toEqual([]);
 	});
 
@@ -67,8 +67,8 @@ describe('arrange', () => {
 		expect(titles({ sort: 'title' })).toEqual(['Amnesiac', 'Blonde', 'Jade City', 'Kid A']);
 	});
 
-	it('sorts by date, newest first, undated last', () => {
-		expect(titles({ sort: 'date' })).toEqual(['Amnesiac', 'Blonde', 'Kid A', 'Jade City']);
+	it('sorts by finished date, newest first, undated last', () => {
+		expect(titles({ sort: 'finished' })).toEqual(['Amnesiac', 'Blonde', 'Kid A', 'Jade City']);
 	});
 
 	it('sorts by release date, newest first, unknown last', () => {
@@ -107,8 +107,8 @@ describe('arrange', () => {
 			]);
 		});
 
-		it('sorts by date, oldest first, undated still last', () => {
-			expect(titles({ sort: 'date', reverse: true })).toEqual([
+		it('sorts by finished date, oldest first, undated still last', () => {
+			expect(titles({ sort: 'finished', reverse: true })).toEqual([
 				'Kid A',
 				'Blonde',
 				'Amnesiac',

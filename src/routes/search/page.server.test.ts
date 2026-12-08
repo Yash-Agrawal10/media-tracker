@@ -31,7 +31,7 @@ describe('load', () => {
 
 	it('attaches the entry of results already in the library', async () => {
 		const tracked = testWork({ externalId: 'tracked' });
-		const finished = { status: 'finished', rating: null, date: null, notes: null } as const;
+		const finished = { status: 'finished', rating: null, finished: null, notes: null } as const;
 		const id = storeEntry(finished, tracked);
 		albums.search.mockResolvedValue([
 			toSearchResult(tracked),

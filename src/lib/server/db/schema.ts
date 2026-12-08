@@ -85,8 +85,8 @@ export const entries = sqliteTable(
 			.unique()
 			.references(() => works.id, { onDelete: 'cascade' }),
 		status: text('status', { enum: statuses }).notNull(),
-		// Partial ISO date: "2024", "2024-03", or "2024-03-15".
-		date: text('date'),
+		// When the entry was finished, as a partial date. Only a finished entry has one.
+		finished: text('finished'),
 		rating: text('rating', { enum: ratings }),
 		notes: text('notes'),
 		...timestamps
@@ -94,7 +94,8 @@ export const entries = sqliteTable(
 	(t) => [
 		check('entries_status', oneOf(t.status, statuses)),
 		check('entries_rating', oneOf(t.rating, ratings)),
-		check('entries_date', partialDate(t.date))
+		check('entries_finished', partialDate(t.finished)),
+		check('entries_finished_status', sql`${t.status} = 'finished' or ${t.finished} is null`)
 	]
 );
 

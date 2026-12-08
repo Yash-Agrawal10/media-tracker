@@ -10,13 +10,13 @@ export type ParseEntryFormResult = { ok: true; entry: EntryFields } | { ok: fals
 export function parseEntryForm(formData: FormData): ParseEntryFormResult {
 	const status = textField(formData, 'status');
 	const ratingText = textField(formData, 'rating');
-	const dateText = textField(formData, 'date');
+	const finishedText = textField(formData, 'finished');
 	const notesText = textField(formData, 'notes');
 	// Our form always sends every field as text, so anything else is hand-crafted.
 	if (
 		status === undefined ||
 		ratingText === undefined ||
-		dateText === undefined ||
+		finishedText === undefined ||
 		notesText === undefined
 	) {
 		return { ok: false, message: 'Malformed form submission.' };
@@ -25,7 +25,7 @@ export function parseEntryForm(formData: FormData): ParseEntryFormResult {
 	// Empty optional fields mean "not set", which is null in the database.
 	const rating = ratingText || null;
 	// Hand-typed, so forgive stray spaces.
-	const date = dateText.trim() || null;
+	const finished = finishedText.trim() || null;
 	// Kept as typed, but whitespace alone counts as empty.
 	const notes = notesText.trim() ? notesText : null;
 
@@ -33,9 +33,14 @@ export function parseEntryForm(formData: FormData): ParseEntryFormResult {
 	if (rating !== null && !isOneOf(ratings, rating)) {
 		return { ok: false, message: 'Invalid rating.' };
 	}
-	if (date !== null && !isPartialDate(date)) {
+	if (finished !== null && !isPartialDate(finished)) {
 		return { ok: false, message: 'Date must be a real date like 2024, 2024-03 or 2024-03-15.' };
 	}
+	// The form hides the date unless the status is finished, but not before the
+	// page has fully loaded.
+	if (finished !== null && status !== 'finished') {
+		return { ok: false, message: 'Only a finished entry can have a finished date.' };
+	}
 
-	return { ok: true, entry: { status, rating, date, notes } };
+	return { ok: true, entry: { status, rating, finished, notes } };
 }

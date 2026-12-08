@@ -70,12 +70,12 @@ describe('entries', () => {
 		);
 	});
 
-	it('allows no rating, date or notes', () => {
-		expect(() => insertEntry({ rating: null, date: null, notes: null })).not.toThrow();
+	it('allows no rating, finished date or notes', () => {
+		expect(() => insertEntry({ rating: null, finished: null, notes: null })).not.toThrow();
 	});
 
-	it.each(['2024', '2024-03', '2024-03-15', '2024-02-29'])('accepts the date %s', (date) => {
-		expect(() => insertEntry({ date })).not.toThrow();
+	it.each(['2024', '2024-03', '2024-03-15', '2024-02-29'])('accepts the finished date %s', (finished) => {
+		expect(() => insertEntry({ status: 'finished', finished })).not.toThrow();
 	});
 
 	it.each([
@@ -91,9 +91,20 @@ describe('entries', () => {
 		'2023-02-29',
 		'2024-01-00'
 	])(
-		'rejects the date %j',
-		(date) => {
-			expect(() => insertEntry({ date })).toThrow(/CHECK constraint failed: entries_date/);
+		'rejects the finished date %j',
+		(finished) => {
+			expect(() => insertEntry({ status: 'finished', finished })).toThrow(
+				/CHECK constraint failed: entries_finished/
+			);
+		}
+	);
+
+	it.each(['planned', 'in_progress', 'dropped'] as const)(
+		'rejects a finished date when %s',
+		(status) => {
+			expect(() => insertEntry({ status, finished: '2024' })).toThrow(
+				/CHECK constraint failed: entries_finished_status/
+			);
 		}
 	);
 

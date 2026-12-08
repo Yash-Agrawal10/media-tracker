@@ -5,14 +5,14 @@ import type { Medium, Rating, Status } from '#lib/domain.ts';
 import { isOneOf } from '#lib/type-guards.ts';
 import type { Entry, Work } from '#lib/server/db/schema.ts';
 
-export const sorts = ['added', 'rating', 'title', 'date', 'released'] as const;
+export const sorts = ['added', 'rating', 'title', 'finished', 'released'] as const;
 export type Sort = (typeof sorts)[number];
 
 export const sortLabels: Record<Sort, string> = {
 	added: 'Recently added',
 	rating: 'Rating',
 	title: 'Title',
-	date: 'Date',
+	finished: 'Finished',
 	released: 'Released'
 };
 
@@ -21,7 +21,7 @@ export const directionLabels: Record<Sort, [string, string]> = {
 	added: ['Newest first', 'Oldest first'],
 	rating: ['Best first', 'Worst first'],
 	title: ['A–Z', 'Z–A'],
-	date: ['Newest first', 'Oldest first'],
+	finished: ['Newest first', 'Oldest first'],
 	released: ['Newest first', 'Oldest first']
 };
 
@@ -56,7 +56,7 @@ export function viewHref(view: View): string {
 }
 
 // The fields each function below reads, so its tests can pass small objects.
-type Arrangeable = Pick<Entry, 'status' | 'rating' | 'date'> & {
+type Arrangeable = Pick<Entry, 'status' | 'rating' | 'finished'> & {
 	work: Pick<Work, 'medium' | 'title' | 'released'>;
 };
 type WithMedium = { work: Pick<Work, 'medium'> };
@@ -82,8 +82,9 @@ const comparators: Record<Sort, (a: Arrangeable, b: Arrangeable, dir: number) =>
 	// Best first.
 	rating: (a, b, dir) => missingLast(a.rating, b.rating, (x, y) => dir * (rank(x) - rank(y))),
 	title: (a, b, dir) => dir * a.work.title.localeCompare(b.work.title),
-	// Newest first.
-	date: (a, b, dir) => missingLast(a.date, b.date, (x, y) => dir * newestFirst(x, y)),
+	// When the entry was finished, newest first.
+	finished: (a, b, dir) =>
+		missingLast(a.finished, b.finished, (x, y) => dir * newestFirst(x, y)),
 	// When the work came out, newest first.
 	released: (a, b, dir) =>
 		missingLast(a.work.released, b.work.released, (x, y) => dir * newestFirst(x, y))

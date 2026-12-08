@@ -22,6 +22,11 @@ removes its entry. Posts to the page's add, update and delete actions.
 	/** Which form is submitting. */
 	let pending: 'save' | 'remove' | null = $state(null);
 
+	// Follow the entry, but change as the fields do. The finished date is only
+	// shown for a finished entry, and is kept if the status changes and back.
+	let status = $derived(entry?.status ?? 'planned');
+	let finished = $derived(entry?.finished ?? '');
+
 	const onSave: SubmitFunction = () => {
 		pending = 'save';
 		return async ({ update }) => {
@@ -49,11 +54,9 @@ removes its entry. Posts to the page's add, update and delete actions.
 	<form class="entry" method="POST" action={entry ? '?/update' : '?/add'} use:enhance={onSave}>
 		<label>
 			Status
-			<select name="status" required>
-				{#each statuses as status (status)}
-					<option value={status} selected={status === (entry?.status ?? 'planned')}>
-						{statusLabels[status]}
-					</option>
+			<select name="status" bind:value={status} required>
+				{#each statuses as option (option)}
+					<option value={option}>{statusLabels[option]}</option>
 				{/each}
 			</select>
 		</label>
@@ -70,15 +73,20 @@ removes its entry. Posts to the page's add, update and delete actions.
 			</select>
 		</label>
 
-		<label>
-			Date
-			<input
-				name="date"
-				value={entry?.date ?? ''}
-				pattern={partialDatePattern}
-				placeholder="2024, 2024-03 or 2024-03-15"
-			/>
-		</label>
+		{#if status === 'finished'}
+			<label>
+				Finished on
+				<input
+					name="finished"
+					bind:value={finished}
+					pattern={partialDatePattern}
+					placeholder="2024, 2024-03 or 2024-03-15"
+				/>
+			</label>
+		{:else}
+			<!-- The form always sends every field, and an empty one means no date. -->
+			<input type="hidden" name="finished" value="" />
+		{/if}
 
 		<label class="wide">
 			Notes

@@ -4,7 +4,7 @@ import { parseEntryForm } from './entry-form';
 // A submission like the real form's, where every field is present.
 function submit(fields: Partial<Record<string, string>> = {}): FormData {
 	const formData = new FormData();
-	const values = { status: 'planned', rating: '', date: '', notes: '', ...fields };
+	const values = { status: 'planned', rating: '', finished: '', notes: '', ...fields };
 	for (const [name, value] of Object.entries(values)) {
 		if (value !== undefined) formData.set(name, value);
 	}
@@ -26,16 +26,16 @@ function errorFor(formData: FormData): string {
 describe('parseEntryForm', () => {
 	it('parses a fully filled form', () => {
 		expect(
-			parsedEntry({ status: 'finished', rating: 'loved', date: '2024-03-15', notes: 'Great' })
-		).toEqual({ status: 'finished', rating: 'loved', date: '2024-03-15', notes: 'Great' });
+			parsedEntry({ status: 'finished', rating: 'loved', finished: '2024-03-15', notes: 'Great' })
+		).toEqual({ status: 'finished', rating: 'loved', finished: '2024-03-15', notes: 'Great' });
 	});
 
 	it('stores empty optional fields as null', () => {
-		expect(parsedEntry({})).toEqual({ status: 'planned', rating: null, date: null, notes: null });
+		expect(parsedEntry({})).toEqual({ status: 'planned', rating: null, finished: null, notes: null });
 	});
 
 	describe('malformed submissions', () => {
-		it.each(['status', 'rating', 'date', 'notes'])('rejects a missing %s field', (name) => {
+		it.each(['status', 'rating', 'finished', 'notes'])('rejects a missing %s field', (name) => {
 			expect(errorFor(submit({ [name]: undefined }))).toBe('Malformed form submission.');
 		});
 
@@ -66,25 +66,35 @@ describe('parseEntryForm', () => {
 		});
 	});
 
-	describe('date', () => {
+	describe('finished date', () => {
+		const finishedOn = (finished: string) => parsedEntry({ status: 'finished', finished });
+
 		it.each(['2024', '2024-03', '2024-03-15', '2024-02-29', '2023-12-31'])(
 			'accepts %s',
 			(date) => {
-				expect(parsedEntry({ date }).date).toBe(date);
+				expect(finishedOn(date).finished).toBe(date);
 			}
 		);
 
 		it('trims stray spaces, since dates are typed by hand', () => {
-			expect(parsedEntry({ date: ' 2024-03 ' }).date).toBe('2024-03');
+			expect(finishedOn(' 2024-03 ').finished).toBe('2024-03');
 		});
 
 		it('treats whitespace alone as no date', () => {
-			expect(parsedEntry({ date: '   ' }).date).toBeNull();
+			expect(finishedOn('   ').finished).toBeNull();
 		});
 
 		// Which dates are real is tested with `isPartialDate`.
 		it.each(['2024-3', '2024-02-30'])('rejects %s with a message', (date) => {
-			expect(errorFor(submit({ date }))).toMatch(/^Date must be a real date/);
+			expect(errorFor(submit({ status: 'finished', finished: date }))).toMatch(
+				/^Date must be a real date/
+			);
+		});
+
+		it.each(['planned', 'in_progress', 'dropped'])('rejects a date when %s', (status) => {
+			expect(errorFor(submit({ status, finished: '2024' }))).toBe(
+				'Only a finished entry can have a finished date.'
+			);
 		});
 	});
 
