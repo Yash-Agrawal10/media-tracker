@@ -11,21 +11,24 @@
 		forms,
 		mediumPluralLabels,
 		ratingLabels,
-		statusLabels
+		statusLabels,
+		statuses
 	} from '#lib/domain.ts';
 	import {
 		arrange,
+		countShown,
 		countryOptions,
 		directionLabels,
-		filterCounts,
 		groupByMedium,
+		mediumsIn,
 		parseView,
 		sortLabels,
 		sorts,
 		viewHref,
 		withChoice,
 		withMedium,
-		type Sort
+		type Sort,
+		type View
 	} from './view';
 	import type { PageProps } from './$types';
 
@@ -33,9 +36,12 @@
 
 	const view = $derived(parseView(page.url.searchParams));
 
-	const counts = $derived(filterCounts(data.entries, view));
+	const libraryMediums = $derived(mediumsIn(data.entries));
 	const sections = $derived(groupByMedium(arrange(data.entries, view)));
 	const countries = $derived(countryOptions(data.entries, view.choices.country));
+
+	/** What a chip linking to `target` would show, for its count. */
+	const count = (target: View) => countShown(data.entries, target);
 
 	/** The options all come from `sorts`, so the value is always a Sort. */
 	function changeSort(event: Event & { currentTarget: HTMLSelectElement }) {
@@ -94,21 +100,21 @@
 {:else}
 	<!-- Plain links, so filtering works before the page has fully loaded. -->
 	<nav class="filters" aria-label="Filters">
-		{#if counts.mediums.length > 1}
+		{#if libraryMediums.length > 1}
 			<div class="chips" role="group" aria-label="Medium">
 				<a
 					href={viewHref(withMedium(view, undefined))}
 					aria-current={!view.choices.medium || undefined}
 				>
-					All <span>{counts.all}</span>
+					All <span>{count(withMedium(view, undefined))}</span>
 				</a>
-				{#each counts.mediums as { medium, count } (medium)}
+				{#each libraryMediums as medium (medium)}
 					<a
 						href={viewHref(withMedium(view, medium))}
 						aria-current={view.choices.medium === medium || undefined}
 						{@attach view.choices.medium === medium && reveal}
 					>
-						{mediumPluralLabels[medium]} <span>{count}</span>
+						{mediumPluralLabels[medium]} <span>{count(withMedium(view, medium))}</span>
 					</a>
 				{/each}
 			</div>
@@ -118,24 +124,26 @@
 				href={viewHref(withChoice(view, 'status', undefined))}
 				aria-current={!view.choices.status || undefined}
 			>
-				Any status <span>{counts.anyStatus}</span>
+				Any status <span>{count(withChoice(view, 'status', undefined))}</span>
 			</a>
-			{#each counts.statuses as { status, count } (status)}
+			{#each statuses as status (status)}
 				<a
 					href={viewHref(withChoice(view, 'status', status))}
 					aria-current={view.choices.status === status || undefined}
 					{@attach view.choices.status === status && reveal}
 				>
-					{statusLabels[status]} <span>{count}</span>
+					{statusLabels[status]} <span>{count(withChoice(view, 'status', status))}</span>
 				</a>
 			{/each}
 			{#if countries.length > 0}
 				<!-- Applies on change, so it needs JavaScript. -->
 				<select aria-label="Country" onchange={changeCountry}>
-					<option value="">Any country</option>
+					<option value="">
+						Any country ({count(withChoice(view, 'country', undefined))})
+					</option>
 					{#each countries as country (country)}
 						<option value={country} selected={country === view.choices.country}>
-							{countryName(country)}
+							{countryName(country)} ({count(withChoice(view, 'country', country))})
 						</option>
 					{/each}
 				</select>
@@ -148,7 +156,7 @@
 					href={viewHref(withChoice(view, 'form', undefined))}
 					aria-current={!view.choices.form || undefined}
 				>
-					Any form
+					Any form <span>{count(withChoice(view, 'form', undefined))}</span>
 				</a>
 				{#each forms as form (form)}
 					<a
@@ -156,7 +164,7 @@
 						aria-current={view.choices.form === form || undefined}
 						{@attach view.choices.form === form && reveal}
 					>
-						{formLabels[form]}
+						{formLabels[form]} <span>{count(withChoice(view, 'form', form))}</span>
 					</a>
 				{/each}
 			</div>

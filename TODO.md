@@ -13,7 +13,6 @@ Planned and deferred work, roughly in priority order within each section.
 ## Sources
 
 - Movies from TMDB: add the `movie` medium, `movie/` IDs and a `director` credit (from the credits TMDB can include in the same request). Changing a CHECK rebuilds `works`, and `DROP TABLE works` cascades to `entries` (drizzle's `foreign_keys=OFF` is ignored inside its migration transaction), so keep the entries backup from `0001_drop_tmdb.sql` and test on a copy of the database first.
-- Counts for the form chips, and settle whether each chip row's counts respect the other rows' choices (today medium counts ignore status, and status counts ignore form and country).
 - Refreshing stored works from their sources. Works are only fetched when added, so new properties (like `form` and `country`) reach older works only by hand.
 - Countries for albums, from the MusicBrainz artist's country (an extra request per lookup; a release's own country is where an edition was sold). Open Library has no reliable origin country for books.
 - Let each source define the search parameters it supports (e.g. which credit its creator text matches), so the search form shows only those fields, labeled to match ("Artist", "Author"). Until then the form has a generic "Creator" field, which sources that can't filter by creator (like TMDB) ignore.

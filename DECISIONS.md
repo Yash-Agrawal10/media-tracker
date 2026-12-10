@@ -152,8 +152,8 @@ The library's filters are worked out on the page from any layer (medium, propert
 ## 2026-12-10: Library filters
 
 **Context:** The library filters by medium and status, and later needs more: anime or not, a minimum rating, keywords. A generic "facet" (a set of values to pick from) fit chips but not ratings or keywords.
-**Decision:** Filters live in `src/routes/filters.ts`, in a table keyed by URL key. Each has a `parse` that turns its URL value into a typed choice (or rejects it), and a `test` that checks an entry against that choice. An entry shows when it passes every chosen filter. How a filter is picked (chips, a select, a text box) is up to the page.
-**Why:** Any filter fits a check on an entry, whatever its UI. The URL holds the choices, since the view lives there. Keying filters by kind lets the page leave one out, e.g. to count a chip row.
+**Decision:** Filters live in `src/routes/filters.ts`, in a table keyed by URL key. Each has a `parse` that turns its URL value into a typed choice (or rejects it), and a `test` that checks an entry against that choice. An entry shows when it passes every chosen filter. How a filter is picked (chips, a select, a text box) is up to the page. A chip's count is what clicking it would show: every other choice applies, plus its own. Which chips exist doesn't depend on the filters (e.g. medium chips come from the whole library), so they don't come and go while filtering.
+**Why:** Any filter fits a check on an entry, whatever its UI. The URL holds the choices, since the view lives there. Counts that match what a click shows are the usual rule elsewhere, and one rule covers every row.
 
 ## 2026-12-10: Anime is animation from Japan
 

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
 	arrange,
-	filterCounts,
-	groupByMedium,
-	parseView,
+	countShown,
 	countryOptions,
+	groupByMedium,
+	mediumsIn,
+	parseView,
 	viewHref,
 	withChoice,
 	withMedium,
@@ -182,39 +183,26 @@ describe('arrange', () => {
 	});
 });
 
-describe('filterCounts', () => {
+describe('countShown', () => {
 	const entries = [
 		{ status: 'finished', work: { medium: 'album', properties: {} } },
 		{ status: 'planned', work: { medium: 'album', properties: {} } },
 		{ status: 'finished', work: { medium: 'book', properties: {} } }
 	] as const;
-	const counts = (view: Partial<View>) => filterCounts([...entries], { ...everything, ...view });
+	const count = (choices: View['choices']) => countShown([...entries], { ...everything, choices });
 
-	it('counts everything, each medium in the library, and each status', () => {
-		expect(counts({})).toEqual({
-			all: 3,
-			mediums: [
-				{ medium: 'album', count: 2 },
-				{ medium: 'book', count: 1 }
-			],
-			anyStatus: 3,
-			statuses: [
-				{ status: 'planned', count: 1 },
-				{ status: 'in_progress', count: 0 },
-				{ status: 'finished', count: 2 },
-				{ status: 'dropped', count: 0 }
-			]
-		});
+	it('counts what the view shows, with every choice applied', () => {
+		expect(count({})).toBe(3);
+		expect(count({ status: 'finished' })).toBe(2);
+		expect(count({ medium: 'album', status: 'finished' })).toBe(1);
+		expect(count({ medium: 'book', status: 'planned' })).toBe(0);
 	});
+});
 
-	it('counts statuses within the chosen medium only', () => {
-		const { anyStatus, statuses } = counts({ choices: { medium: 'book' } });
-		expect(anyStatus).toBe(1);
-		expect(statuses.find((s) => s.status === 'finished')?.count).toBe(1);
-	});
-
-	it('counts mediums across every status, whichever status is chosen', () => {
-		expect(counts({ choices: { status: 'planned' } }).mediums).toEqual(counts({}).mediums);
+describe('mediumsIn', () => {
+	it('lists the mediums in the library, in the usual order', () => {
+		const entries = [{ work: { medium: 'book' } }, { work: { medium: 'album' } }] as const;
+		expect(mediumsIn([...entries])).toEqual(['album', 'book']);
 	});
 });
 

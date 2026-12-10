@@ -1,7 +1,7 @@
 // How the library page is filtered and sorted. The view lives in the URL, so
 // refreshing, going back and bookmarking all keep it.
 import { countryName } from '#lib/country.ts';
-import { mediums, ratings, statuses } from '#lib/domain.ts';
+import { mediums, ratings } from '#lib/domain.ts';
 import type { Country, Medium, Rating } from '#lib/domain.ts';
 import { isOneOf } from '#lib/type-guards.ts';
 import type { Entry, Work } from '#lib/server/db/schema.ts';
@@ -119,23 +119,19 @@ export function arrange<T extends Arrangeable>(entries: T[], view: View): T[] {
 }
 
 /**
- * The numbers on the filter chips. Medium counts cover the whole library, and
- * status counts cover the chosen medium. Mediums not in the library are left out,
- * so there are no empty medium chips.
+ * How many entries the view shows. A chip's count is this for the view it
+ * links to, so it says what clicking it would show.
  */
-export function filterCounts(entries: Filterable[], view: View) {
-	const ofMedium = entries.filter((e) => matches(e, { medium: view.choices.medium }));
-	return {
-		all: entries.length,
-		mediums: mediums
-			.map((medium) => ({ medium, count: entries.filter((e) => e.work.medium === medium).length }))
-			.filter(({ count }) => count > 0),
-		anyStatus: ofMedium.length,
-		statuses: statuses.map((status) => ({
-			status,
-			count: ofMedium.filter((e) => e.status === status).length
-		}))
-	};
+export function countShown(entries: Filterable[], view: View): number {
+	return entries.filter((e) => matches(e, view.choices)).length;
+}
+
+/**
+ * The mediums in the library, in the usual order. Medium chips come from this,
+ * not the current filters, so they don't come and go while filtering.
+ */
+export function mediumsIn(entries: WithMedium[]): Medium[] {
+	return mediums.filter((medium) => entries.some((e) => e.work.medium === medium));
 }
 
 /**
