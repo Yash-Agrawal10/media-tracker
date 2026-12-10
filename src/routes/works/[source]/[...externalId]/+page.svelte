@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Cover from '#lib/components/Cover.svelte';
-	import StatusPill from '#lib/components/StatusPill.svelte';
 	import { byline } from '#lib/byline.ts';
 	import { appName, mediumLabels } from '#lib/domain.ts';
 	import { yearOf } from '#lib/partial-date.ts';
@@ -32,16 +31,11 @@
 
 	<div class="content">
 		<section class="details">
-			<p class="medium">{mediumLabels[data.work.medium]}{data.work.released ? ` · ${yearOf(data.work.released)}` : ''}</p>
 			<h1>{data.work.title}</h1>
 			{#if names}
 				<p class="byline">{names}</p>
 			{/if}
-			{#if data.entry}
-				<StatusPill status={data.entry.status} />
-			{:else}
-				<p class="untracked">Not in your library</p>
-			{/if}
+			<p class="medium">{mediumLabels[data.work.medium]}{data.work.released ? ` · ${yearOf(data.work.released)}` : ''}</p>
 		</section>
 
 		<EntryForm entry={data.entry} {form} />
@@ -100,26 +94,17 @@
 		padding-top: var(--space-4);
 	}
 
-	.medium {
-		margin: 0 0 var(--space-2);
-		color: var(--text-muted);
-		font-size: var(--text-sm);
-		font-weight: 600;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-	}
-
 	h1 {
 		margin-bottom: var(--space-2);
-		font-size: clamp(var(--text-xl), 5vw, 3rem);
+		font-size: clamp(var(--text-2xl), 5vw, 3.5rem);
 	}
 
 	.byline {
-		margin: 0 0 var(--space-4);
+		margin: 0 0 var(--space-1);
 		font-size: var(--text-lg);
 	}
 
-	.untracked {
+	.medium {
 		margin: 0;
 		color: var(--text-muted);
 	}
