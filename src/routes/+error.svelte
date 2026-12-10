@@ -11,7 +11,6 @@
 </svelte:head>
 
 <div class="problem card">
-	<p class="status">{page.status}</p>
 	<h1>{notFound ? 'Not found' : 'Something went wrong'}</h1>
 	{#if page.error?.message}
 		<p class="message">{page.error.message}</p>
@@ -24,14 +23,6 @@
 		max-width: 28rem;
 		margin: var(--space-8) auto;
 		text-align: center;
-	}
-
-	.status {
-		margin: 0;
-		color: var(--accent);
-		font-size: var(--text-sm);
-		font-weight: 700;
-		letter-spacing: 0.06em;
 	}
 
 	h1 {
