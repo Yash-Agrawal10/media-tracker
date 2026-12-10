@@ -71,7 +71,7 @@
 {#if data.entries.length === 0}
 	<div class="empty card">
 		<h2>Nothing here yet</h2>
-		<p>Find an album or book and add it to start your library.</p>
+		<p>Find an album, book or show and add it to start your library.</p>
 		<a class="button" href="/search">Search</a>
 	</div>
 {:else}
