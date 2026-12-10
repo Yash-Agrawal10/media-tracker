@@ -81,8 +81,9 @@
 		gap: var(--space-2);
 		align-items: center;
 		color: var(--text);
-		font-weight: 700;
-		letter-spacing: -0.01em;
+		font-family: var(--font-display);
+		font-size: var(--text-lg);
+		font-weight: 600;
 	}
 
 	nav {
