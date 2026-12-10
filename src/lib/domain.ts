@@ -7,11 +7,14 @@ export const mediums = ['album', 'book', 'show'] as const;
 export const sources = ['musicbrainz', 'openlibrary', 'tmdb'] as const;
 export const statuses = ['planned', 'in_progress', 'finished', 'dropped'] as const;
 export const ratings = ['loved', 'liked', 'fine', 'disliked'] as const;
+/** How a show is made. Anime is animation from Japan, see `country`. */
+export const forms = ['live_action', 'animation'] as const;
 
 export type Medium = (typeof mediums)[number];
 export type Source = (typeof sources)[number];
 export type Status = (typeof statuses)[number];
 export type Rating = (typeof ratings)[number];
+export type Form = (typeof forms)[number];
 
 /**
  * A person or company credited on a work. The ID is the source's own, so it
@@ -20,31 +23,28 @@ export type Rating = (typeof ratings)[number];
  */
 export type Credit = { id: string; name: string };
 
-/**
- * A work's properties beyond its core fields, and the kind of value each holds.
- * Sources fill in the ones for their medium.
- */
-export const propertyKinds = {
-	artist: 'credit',
-	author: 'credit',
-	creator: 'credit',
-	company: 'credit'
-} as const;
+/** A two-letter ISO 3166-1 country code, e.g. "JP". */
+export type Country = string;
 
-export type Property = keyof typeof propertyKinds;
+/** A work's properties beyond its core fields. Sources fill in the ones for their medium. */
+export type Properties = {
+	artist?: Credit[];
+	author?: Credit[];
+	creator?: Credit[];
+	company?: Credit[];
+	form?: Form;
+	country?: Country[];
+};
 
-/** What each kind of property value is. */
-type PropertyValues = { credit: Credit[] };
-
-/** A work's properties as stored, built from `propertyKinds`. */
-export type Properties = { [P in Property]?: PropertyValues[(typeof propertyKinds)[P]] };
+/** The properties that hold credits, which bylines show. */
+export type CreditProperty = 'artist' | 'author' | 'creator' | 'company';
 
 /**
  * The credits a work's byline can show, e.g. under its title on a card. It
  * shows the first that has any names, so a show without creators (e.g. anime
  * on TMDB) shows its companies instead.
  */
-export const bylineProperties: Record<Medium, Property[]> = {
+export const bylineProperties: Record<Medium, CreditProperty[]> = {
 	album: ['artist'],
 	book: ['author'],
 	show: ['creator', 'company']
@@ -61,17 +61,15 @@ export const mediumPluralLabels: Record<Medium, string> = {
 	book: 'Books',
 	show: 'Shows'
 };
-export const propertyLabels: Record<Property, string> = {
-	artist: 'Artist',
-	author: 'Author',
-	creator: 'Creator',
-	company: 'Company'
-};
 export const statusLabels: Record<Status, string> = {
 	planned: 'Planned',
 	in_progress: 'In progress',
 	finished: 'Finished',
 	dropped: 'Dropped'
+};
+export const formLabels: Record<Form, string> = {
+	live_action: 'Live action',
+	animation: 'Animation'
 };
 export const ratingLabels: Record<Rating, string> = {
 	loved: 'Loved',

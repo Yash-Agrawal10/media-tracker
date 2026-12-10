@@ -126,10 +126,10 @@ Each entry has a dated title, then **Context** (what prompted it), **Decision** 
 **Decision:** A work has three layers:
 - **Identity:** `medium` (how it's consumed: album, book, show, movie), `source` and `externalId`.
 - **Core:** what every medium has with the same meaning: `title`, `coverUrl`, and `released` (a partial date). Kept lean.
-- **Properties:** everything else. Each property is declared once in `propertyKinds` in `domain.ts` with the kind of value it holds (e.g. credit; later category, number, date), and the `Properties` type is derived from it. Labels sit apart in `propertyLabels`, like the other labels. Properties belong to mediums, not sources: sources only fill them in. Which mediums use each property gets recorded once code needs it (e.g. for filters). Credits are people or companies by role (`artist`, `author`, `studio`), with the source's ID and name, and a medium's `bylineProperties` say which credits show under a work's title.
+- **Properties:** everything else. They're declared as one plain `Properties` type in `domain.ts`, each with its own value type (e.g. credits, a form, countries). Properties belong to mediums, not sources: sources only fill them in. Which mediums use each property gets recorded once code needs it (e.g. for filters). Credits are people or companies by role (`artist`, `author`, `studio`), with the source's ID and name, and a medium's `bylineProperties` say which credits show under a work's title.
 
 The library's filters are worked out on the page from any layer (medium, properties, entry status), never stored (see "Library filters").
-**Why:** The registry makes filtering generic while TypeScript checks that sources and pages agree. Keys per medium keep medium and source separate, so a second source for a medium needs no other changes. A lean core avoids fields that don't apply to some medium. "Tag" is saved for labels you add to entries yourself someday, and "type" for TypeScript.
+**Why:** One type lets TypeScript check that sources and pages agree. (A table of property kinds was tried first, for filtering generically by kind, but filters ended up written out one by one, so it only added indirection.) Keys per medium keep medium and source separate, so a second source for a medium needs no other changes. A lean core avoids fields that don't apply to some medium. "Tag" is saved for labels you add to entries yourself someday, and "type" for TypeScript.
 
 ## 2026-12-07: Properties are a JSON column
 
@@ -154,3 +154,9 @@ The library's filters are worked out on the page from any layer (medium, propert
 **Context:** The library filters by medium and status, and later needs more: anime or not, a minimum rating, keywords. A generic "facet" (a set of values to pick from) fit chips but not ratings or keywords.
 **Decision:** Filters live in `src/routes/filters.ts`, in a table keyed by URL key. Each has a `parse` that turns its URL value into a typed choice (or rejects it), and a `test` that checks an entry against that choice. An entry shows when it passes every chosen filter. How a filter is picked (chips, a select, a text box) is up to the page.
 **Why:** Any filter fits a check on an entry, whatever its UI. The URL holds the choices, since the view lives there. Keying filters by kind lets the page leave one out, e.g. to count a chip row.
+
+## 2026-12-10: Anime is animation from Japan
+
+**Context:** The library should be able to show just anime. TMDB has no "anime" field, only genres and origin countries.
+**Decision:** Shows get two facts as properties: `form` (`animation` when TMDB's genres include Animation, else `live_action`) and `country` (TMDB's origin countries, as ISO codes). Anime is the two combined, animation from JP, not a stored value. TMDB's other genres aren't stored.
+**Why:** Facts the source gives stay true if our idea of anime changes, and combine into other views too (e.g. Korean live action). Filters already combine, so anime needs no special case.

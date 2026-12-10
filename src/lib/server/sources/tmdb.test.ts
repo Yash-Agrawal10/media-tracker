@@ -36,6 +36,11 @@ function show(overrides: Record<string, unknown> = {}) {
 			{ id: 10, name: 'WIT STUDIO' },
 			{ id: 11, name: 'MAPPA' }
 		],
+		genres: [
+			{ id: 16, name: 'Animation' },
+			{ id: 10759, name: 'Action & Adventure' }
+		],
+		origin_country: ['JP'],
 		...overrides
 	};
 }
@@ -123,7 +128,9 @@ describe('lookup', () => {
 				company: [
 					{ id: '10', name: 'WIT STUDIO' },
 					{ id: '11', name: 'MAPPA' }
-				]
+				],
+				form: 'animation',
+				country: ['JP']
 			},
 			released: '2013-04-07',
 			coverUrl: 'https://image.tmdb.org/t/p/w342/aot.jpg'
@@ -144,6 +151,25 @@ describe('lookup', () => {
 			{ id: '1', name: 'Christian Linke' },
 			{ id: '2', name: 'Alex Yee' }
 		]);
+	});
+
+	it('is live action without the Animation genre', async () => {
+		respond(show({ genres: [{ id: 18, name: 'Drama' }] }));
+		expect((await tmdb.lookup(aotId))?.properties.form).toBe('live_action');
+	});
+
+	it('keeps every origin country in order', async () => {
+		respond(show({ origin_country: ['JP', 'US'] }));
+		expect((await tmdb.lookup(aotId))?.properties.country).toEqual(['JP', 'US']);
+	});
+
+	it.each([
+		['no genres', { genres: undefined }],
+		['no origin countries', { origin_country: undefined }],
+		['a country that is not a code', { origin_country: ['Japan'] }]
+	])('throws on %s', async (_, overrides) => {
+		respond(show(overrides));
+		await expect(tmdb.lookup(aotId)).rejects.toThrow('Unexpected response shape');
 	});
 
 	describe('not found', () => {

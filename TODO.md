@@ -11,7 +11,7 @@ Planned and deferred work, roughly in priority order within each section.
 ## Sources
 
 - Movies from TMDB: add the `movie` medium, `movie/` IDs and a `director` credit (from the credits TMDB can include in the same request). Changing a CHECK rebuilds `works`, and `DROP TABLE works` cascades to `entries` (drizzle's `foreign_keys=OFF` is ignored inside its migration transaction), so keep the entries backup from `0001_drop_tmdb.sql` and test on a copy of the database first.
-- Anime: a `form` property (anime when TMDB's genres include Animation and its origin countries include JP), the first property that isn't a credit, and a filter for it in the library.
+- Anime in the library: `form` and `country` filters, a chip row for shows with an "Anime" shortcut (animation from JP), a country menu listing the library's countries, and both facts on the work page. Shows added before these properties need their entry saved again to get them.
 - Let each source define the search parameters it supports (e.g. which credit its creator text matches), so the search form shows only those fields, labeled to match ("Artist", "Author"). Until then the form has a generic "Creator" field, which sources that can't filter by creator (like TMDB) ignore.
 - Shorten an anime's byline. It falls back to all of TMDB's production companies, which include the production committee (e.g. "Production I.G, MAPPA, WIT STUDIO, Pony Canyon, Kodansha, …"). Ideas: show only the first few, recognize animation studios, or fill `creator` from TMDB's crew with original-work jobs ("Original Concept", "Comic Book") when `created_by` is empty: that finds Isayama for AoT but nobody for Frieren, and mixes "created the show" with "wrote the source".
 

@@ -1,5 +1,5 @@
 import { TMDB_TOKEN } from '$app/env/private';
-import type { Credit } from '#lib/domain.ts';
+import type { Country, Credit, Form } from '#lib/domain.ts';
 import { isPartialDate } from '#lib/partial-date.ts';
 import { isRecord } from '#lib/type-guards.ts';
 import { createFetcher } from './http';
@@ -75,7 +75,10 @@ function toShow(show: unknown): LookupResult {
 			creator: toCredits(show.created_by),
 			// Studios and other companies alike, e.g. an anime's production
 			// committee, in TMDB's order.
-			company: toCredits(show.production_companies)
+			company: toCredits(show.production_companies),
+			form: toForm(show.genres),
+			// Co-productions have several, e.g. ["JP", "US"].
+			country: toCountries(show.origin_country)
 		},
 		released: toReleased(show.first_air_date),
 		coverUrl: toCoverUrl(show.poster_path)
@@ -90,6 +93,25 @@ function toCredits(list: unknown): Credit[] {
 			throw unexpected();
 		}
 		return { id: String(item.id), name: item.name };
+	});
+}
+
+/** TMDB's genres have no "live action", so it's anything without Animation. */
+function toForm(genres: unknown): Form {
+	if (!Array.isArray(genres)) throw unexpected();
+	return genres.some((genre) => isRecord(genre) && genre.id === animationGenreId)
+		? 'animation'
+		: 'live_action';
+}
+
+/** TMDB's ID for its Animation genre, the same for shows and movies. */
+const animationGenreId = 16;
+
+function toCountries(codes: unknown): Country[] {
+	if (!Array.isArray(codes)) throw unexpected();
+	return codes.map((code) => {
+		if (typeof code !== 'string' || !/^[A-Z]{2}$/.test(code)) throw unexpected();
+		return code;
 	});
 }
 
