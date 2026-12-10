@@ -4,27 +4,29 @@
 :root {
 	color-scheme: light dark;
 
-	--bg: #fafafa;
-	--surface: #ffffff;
-	--border: #e4e4e7;
-	--text: #18181b;
-	--text-muted: #6b7280;
-	--accent: #4f46e5;
-	--accent-hover: #4338ca;
-	--accent-soft: rgb(79 70 229 / 0.1);
-	--on-accent: #ffffff;
-	--error: #c62828;
+	/* Paper and ink: warm neutrals, with ink as the accent, so the covers and
+	   status colors are the only color on the page. */
+	--bg: #f7f5f0;
+	--surface: #fffdf9;
+	--border: #e6e1d8;
+	--text: #1c1a17;
+	--text-muted: #6b655c;
+	--accent: #1c1a17;
+	--accent-hover: #3a352e;
+	--accent-soft: rgb(28 26 23 / 0.07);
+	--on-accent: #fffdf9;
+	--error: #b42318;
 	--success: #1f7a3d;
-	--placeholder: #ececef;
-	--shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
-	--shadow-lg: 0 4px 12px rgb(0 0 0 / 0.08), 0 24px 48px rgb(0 0 0 / 0.16);
+	--placeholder: #ebe7df;
+	--shadow: 0 1px 2px rgb(40 30 20 / 0.05), 0 8px 24px rgb(40 30 20 / 0.07);
+	--shadow-lg: 0 4px 12px rgb(40 30 20 / 0.1), 0 24px 48px rgb(40 30 20 / 0.18);
 
 	--status-planned: #2563eb;
 	--status-in_progress: #d97706;
 	--status-finished: #16a34a;
-	--status-dropped: #71717a;
+	--status-dropped: #78716c;
 	/* The select arrow, as an image because CSS can't recolor the browser's own. */
-	--chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%236b7280' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
+	--chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%236b655c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
 
 	--font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	--text-sm: 0.875rem;
@@ -47,26 +49,26 @@
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		--bg: #0f1115;
-		--surface: #171a21;
-		--border: #2a2f3a;
-		--text: #e6e8ec;
-		--text-muted: #9aa1ad;
-		--accent: #8b93ff;
-		--accent-hover: #a5abff;
-		--accent-soft: rgb(139 147 255 / 0.14);
-		--on-accent: #0f1115;
-		--error: #ff6b6b;
-		--success: #4cc38a;
-		--placeholder: #222632;
+		--bg: #141310;
+		--surface: #1c1a16;
+		--border: #2e2a24;
+		--text: #ece7de;
+		--text-muted: #a39b8f;
+		--accent: #ece7de;
+		--accent-hover: #ffffff;
+		--accent-soft: rgb(236 231 222 / 0.1);
+		--on-accent: #141310;
+		--error: #ff7b6b;
+		--success: #6fcf97;
+		--placeholder: #24211c;
 		--shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.3);
 		--shadow-lg: 0 4px 12px rgb(0 0 0 / 0.4), 0 24px 48px rgb(0 0 0 / 0.5);
 
 		--status-planned: #60a5fa;
 		--status-in_progress: #fbbf24;
 		--status-finished: #4ade80;
-		--status-dropped: #a1a1aa;
-		--chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%239aa1ad' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
+		--status-dropped: #a8a29e;
+		--chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23a39b8f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
 	}
 }
 

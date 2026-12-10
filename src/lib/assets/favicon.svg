@@ -1,8 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 	<title>Media Tracker</title>
+	<!-- Ink on paper, flipped in dark mode so it stays visible on a dark page or tab bar. -->
+	<style>
+		.tile { fill: #1c1a17; }
+		.spine { fill: #fffdf9; }
+		@media (prefers-color-scheme: dark) {
+			.tile { fill: #ece7de; }
+			.spine { fill: #141310; }
+		}
+	</style>
 	<!-- Three spines on a shelf, the last one leaning. -->
-	<rect width="32" height="32" rx="8" fill="#4f46e5" />
-	<rect x="8" y="9" width="4" height="15" rx="1" fill="#fff" />
-	<rect x="14" y="7" width="4" height="17" rx="1" fill="#fff" opacity="0.85" />
-	<rect x="20.5" y="10" width="4" height="14" rx="1" fill="#fff" opacity="0.7" transform="rotate(-12 22.5 17)" />
+	<rect class="tile" width="32" height="32" rx="8" />
+	<rect class="spine" x="8" y="9" width="4" height="15" rx="1" />
+	<rect class="spine" x="14" y="7" width="4" height="17" rx="1" opacity="0.85" />
+	<rect class="spine" x="20.5" y="10" width="4" height="14" rx="1" opacity="0.7" transform="rotate(-12 22.5 17)" />
 </svg>
