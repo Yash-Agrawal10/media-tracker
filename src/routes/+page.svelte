@@ -14,6 +14,7 @@
 		sortLabels,
 		sorts,
 		viewHref,
+		withChoice,
 		type Sort
 	} from './view';
 	import type { PageProps } from './$types';
@@ -79,14 +80,17 @@
 	<nav class="filters" aria-label="Filters">
 		{#if counts.mediums.length > 1}
 			<div class="chips" role="group" aria-label="Medium">
-				<a href={viewHref({ ...view, medium: null })} aria-current={!view.medium || undefined}>
+				<a
+					href={viewHref(withChoice(view, 'medium', undefined))}
+					aria-current={!view.choices.medium || undefined}
+				>
 					All <span>{counts.all}</span>
 				</a>
 				{#each counts.mediums as { medium, count } (medium)}
 					<a
-						href={viewHref({ ...view, medium })}
-						aria-current={view.medium === medium || undefined}
-						{@attach view.medium === medium && reveal}
+						href={viewHref(withChoice(view, 'medium', medium))}
+						aria-current={view.choices.medium === medium || undefined}
+						{@attach view.choices.medium === medium && reveal}
 					>
 						{mediumPluralLabels[medium]} <span>{count}</span>
 					</a>
@@ -94,14 +98,17 @@
 			</div>
 		{/if}
 		<div class="chips" role="group" aria-label="Status">
-			<a href={viewHref({ ...view, status: null })} aria-current={!view.status || undefined}>
+			<a
+				href={viewHref(withChoice(view, 'status', undefined))}
+				aria-current={!view.choices.status || undefined}
+			>
 				Any status <span>{counts.anyStatus}</span>
 			</a>
 			{#each counts.statuses as { status, count } (status)}
 				<a
-					href={viewHref({ ...view, status })}
-					aria-current={view.status === status || undefined}
-					{@attach view.status === status && reveal}
+					href={viewHref(withChoice(view, 'status', status))}
+					aria-current={view.choices.status === status || undefined}
+					{@attach view.choices.status === status && reveal}
 				>
 					{statusLabels[status]} <span>{count}</span>
 				</a>
@@ -113,7 +120,7 @@
 		<div class="empty card">
 			<h2>Nothing matches</h2>
 			<p>Nothing in your library matches these filters.</p>
-			<a class="button" href={viewHref({ ...view, medium: null, status: null })}>Show everything</a>
+			<a class="button" href={viewHref({ ...view, choices: {} })}>Show everything</a>
 		</div>
 	{/if}
 

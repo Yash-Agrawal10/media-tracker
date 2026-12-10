@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { arrange, filterCounts, groupByMedium, parseView, viewHref, type View } from './view';
+import {
+	arrange,
+	filterCounts,
+	groupByMedium,
+	parseView,
+	viewHref,
+	withChoice,
+	type View
+} from './view';
 
-const everything: View = { medium: null, status: null, sort: 'added', reverse: false };
+const everything: View = { choices: {}, sort: 'added', reverse: false };
 
 describe('parseView', () => {
 	it('defaults to everything, recently added', () => {
@@ -11,7 +19,7 @@ describe('parseView', () => {
 	it('reads each parameter', () => {
 		expect(
 			parseView(new URLSearchParams('medium=book&status=finished&sort=rating&reverse=true'))
-		).toEqual({ medium: 'book', status: 'finished', sort: 'rating', reverse: true });
+		).toEqual({ choices: { medium: 'book', status: 'finished' }, sort: 'rating', reverse: true });
 	});
 
 	it('falls back to the default for unknown values', () => {
@@ -26,15 +34,30 @@ describe('viewHref', () => {
 	});
 
 	it('includes only what differs from the default', () => {
-		expect(viewHref({ ...everything, status: 'planned' })).toBe('/?status=planned');
-		expect(viewHref({ medium: 'album', status: 'dropped', sort: 'title', reverse: true })).toBe(
-			'/?medium=album&status=dropped&sort=title&reverse=true'
-		);
+		expect(viewHref({ ...everything, choices: { status: 'planned' } })).toBe('/?status=planned');
+		expect(
+			viewHref({ choices: { medium: 'album', status: 'dropped' }, sort: 'title', reverse: true })
+		).toBe('/?medium=album&status=dropped&sort=title&reverse=true');
 	});
 
 	it('round-trips through parseView', () => {
-		const view: View = { medium: 'book', status: 'in_progress', sort: 'finished', reverse: true };
+		const view: View = {
+			choices: { medium: 'book', status: 'in_progress' },
+			sort: 'finished',
+			reverse: true
+		};
 		expect(parseView(new URL(viewHref(view), 'http://x').searchParams)).toEqual(view);
+	});
+});
+
+describe('withChoice', () => {
+	it('sets and clears one choice, keeping the rest', () => {
+		const view = withChoice(everything, 'medium', 'book');
+		expect(withChoice(view, 'status', 'planned').choices).toEqual({
+			medium: 'book',
+			status: 'planned'
+		});
+		expect(withChoice(view, 'medium', undefined).choices).toEqual({});
 	});
 });
 
@@ -54,9 +77,9 @@ describe('arrange', () => {
 	});
 
 	it('filters by medium and status, together or alone', () => {
-		expect(titles({ medium: 'album' })).toEqual(['Blonde', 'Kid A', 'Amnesiac']);
-		expect(titles({ status: 'finished' })).toEqual(['Blonde', 'Kid A', 'Amnesiac']);
-		expect(titles({ medium: 'book', status: 'finished' })).toEqual([]);
+		expect(titles({ choices: { medium: 'album' } })).toEqual(['Blonde', 'Kid A', 'Amnesiac']);
+		expect(titles({ choices: { status: 'finished' } })).toEqual(['Blonde', 'Kid A', 'Amnesiac']);
+		expect(titles({ choices: { medium: 'book', status: 'finished' } })).toEqual([]);
 	});
 
 	it('sorts by rating, best first, ties newest first, unrated last', () => {
@@ -150,13 +173,13 @@ describe('filterCounts', () => {
 	});
 
 	it('counts statuses within the chosen medium only', () => {
-		const { anyStatus, statuses } = counts({ medium: 'book' });
+		const { anyStatus, statuses } = counts({ choices: { medium: 'book' } });
 		expect(anyStatus).toBe(1);
 		expect(statuses.find((s) => s.status === 'finished')?.count).toBe(1);
 	});
 
 	it('counts mediums across every status, whichever status is chosen', () => {
-		expect(counts({ status: 'planned' }).mediums).toEqual(counts({}).mediums);
+		expect(counts({ choices: { status: 'planned' } }).mediums).toEqual(counts({}).mediums);
 	});
 });
 

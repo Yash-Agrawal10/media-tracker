@@ -1,9 +1,10 @@
 // How the library page is filtered and sorted. The view lives in the URL, so
 // refreshing, going back and bookmarking all keep it.
 import { mediums, ratings, statuses } from '#lib/domain.ts';
-import type { Medium, Rating, Status } from '#lib/domain.ts';
+import type { Rating } from '#lib/domain.ts';
 import { isOneOf } from '#lib/type-guards.ts';
 import type { Entry, Work } from '#lib/server/db/schema.ts';
+import { matches, readChoices, writeChoices, type Choices, type Filterable } from './filters';
 
 export const sorts = ['added', 'rating', 'title', 'finished', 'released'] as const;
 export type Sort = (typeof sorts)[number];
@@ -25,20 +26,29 @@ export const directionLabels: Record<Sort, [string, string]> = {
 	released: ['Newest first', 'Oldest first']
 };
 
-/** A null filter shows everything. `reverse` flips the sort's usual direction. */
-export type View = { medium: Medium | null; status: Status | null; sort: Sort; reverse: boolean };
+/** `reverse` flips the sort's usual direction. */
+export type View = { choices: Partial<Choices>; sort: Sort; reverse: boolean };
+
+/** The view with one choice set, or cleared when `choice` is undefined. */
+export function withChoice<K extends keyof Choices>(
+	view: View,
+	key: K,
+	choice: Choices[K] | undefined
+): View {
+	const choices = { ...view.choices };
+	if (choice === undefined) delete choices[key];
+	else choices[key] = choice;
+	return { ...view, choices };
+}
 
 /**
  * Unknown values fall back to the default, so a bad link still shows the library.
  * Only reads `params`, so the page's read-only URL works too.
  */
 export function parseView(params: Pick<URLSearchParams, 'get'>): View {
-	const medium = params.get('medium');
-	const status = params.get('status');
 	const sort = params.get('sort');
 	return {
-		medium: medium !== null && isOneOf(mediums, medium) ? medium : null,
-		status: status !== null && isOneOf(statuses, status) ? status : null,
+		choices: readChoices(params),
 		sort: sort !== null && isOneOf(sorts, sort) ? sort : 'added',
 		reverse: params.get('reverse') === 'true'
 	};
@@ -47,8 +57,7 @@ export function parseView(params: Pick<URLSearchParams, 'get'>): View {
 /** Leaves out defaults, so the plain library stays at "/". */
 export function viewHref(view: View): string {
 	const params = new URLSearchParams();
-	if (view.medium) params.set('medium', view.medium);
-	if (view.status) params.set('status', view.status);
+	writeChoices(params, view.choices);
 	if (view.sort !== 'added') params.set('sort', view.sort);
 	if (view.reverse) params.set('reverse', 'true');
 	const query = params.toString();
@@ -56,9 +65,8 @@ export function viewHref(view: View): string {
 }
 
 // The fields each function below reads, so its tests can pass small objects.
-type Arrangeable = Pick<Entry, 'status' | 'rating' | 'finished'> & {
-	work: Pick<Work, 'medium' | 'title' | 'released'>;
-};
+type Arrangeable = Filterable &
+	Pick<Entry, 'rating' | 'finished'> & { work: Pick<Work, 'title' | 'released'> };
 type WithMedium = { work: Pick<Work, 'medium'> };
 
 /** Missing values go last whichever the direction */
@@ -90,15 +98,9 @@ const comparators: Record<Sort, (a: Arrangeable, b: Arrangeable, dir: number) =>
 		missingLast(a.work.released, b.work.released, (x, y) => dir * newestFirst(x, y))
 };
 
-function matchesMedium(entry: WithMedium, view: View): boolean {
-	return !view.medium || entry.work.medium === view.medium;
-}
-
 /** The entries the view shows, in its order. Expects entries newest first. */
 export function arrange<T extends Arrangeable>(entries: T[], view: View): T[] {
-	const shown = entries.filter(
-		(e) => matchesMedium(e, view) && (!view.status || e.status === view.status)
-	);
+	const shown = entries.filter((e) => matches(e, view.choices));
 	// Sorting is stable, so ties keep this order: newest first, or oldest first
 	// when reversed. That also makes reversing "Recently added" work.
 	if (view.reverse) shown.reverse();
@@ -111,8 +113,8 @@ export function arrange<T extends Arrangeable>(entries: T[], view: View): T[] {
  * status counts cover the chosen medium. Mediums not in the library are left out,
  * so there are no empty medium chips.
  */
-export function filterCounts(entries: (WithMedium & Pick<Entry, 'status'>)[], view: View) {
-	const ofMedium = entries.filter((e) => matchesMedium(e, view));
+export function filterCounts(entries: Filterable[], view: View) {
+	const ofMedium = entries.filter((e) => matches(e, { medium: view.choices.medium }));
 	return {
 		all: entries.length,
 		mediums: mediums
