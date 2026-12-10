@@ -61,17 +61,27 @@ passed as children (e.g. a status pill or year) goes on a line below.
 		transform: translateY(-3px);
 	}
 
-	/* Long titles and bylines are cut off, so cards stay the same height. */
 	.title,
 	.byline {
 		margin: 0;
 		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
 
+	/* Two lines fit most titles whole, e.g. "Frieren: Beyond Journey's End";
+	   longer ones are cut off so a card can't grow far taller than its row. */
 	.title {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
 		font-weight: 600;
+		line-height: 1.3;
+	}
+
+	/* One line, since anime bylines can list a dozen companies. */
+	.byline {
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.byline {
