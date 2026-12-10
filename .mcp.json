@@ -1,0 +1,12 @@
+{
+	"mcpServers": {
+		"playwright": {
+			"command": "npx",
+			"args": ["-y", "@playwright/mcp@0.0.86", "--headless", "--isolated"]
+		},
+		"svelte": {
+			"command": "npx",
+			"args": ["-y", "@sveltejs/mcp@0.1.31"]
+		}
+	}
+}

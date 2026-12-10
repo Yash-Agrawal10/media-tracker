@@ -26,3 +26,9 @@ A personal app for tracking the media I consume.
   before proposing architectural changes. Add an entry when one is made. Keep it short, concise, and manageable.
 - `TODO.md` tracks planned and deferred work. Update it when something is deferred or done.
 - Keep this `CLAUDE.md` file short. Update it when how we work changes.
+
+## Claude Setup
+- Playwright MCP (`.mcp.json`, pinned, headless) lets Claude open the running app (`npm run dev`), click through it and take screenshots. Use it to check UI changes.
+- The Svelte MCP (`.mcp.json`, pinned, local) has the current Svelte and SvelteKit docs. Run its `svelte-autofixer` on every component Claude writes or changes.
+- The Impeccable design skill (`.claude/skills/impeccable`, commit `ea6c368` of pbakaus/impeccable) guides UI work, e.g. `/impeccable critique`. Only its text is installed: skip steps that need its `scripts/` launcher (hooks, live mode, `shot`) and use Playwright instead.
+- Update a pinned tool deliberately, reading what changed first.
