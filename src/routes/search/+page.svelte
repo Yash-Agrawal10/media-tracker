@@ -84,8 +84,9 @@
 		padding: var(--space-4);
 	}
 
+	/* Small enough to share a line with the medium on a phone. */
 	.title {
-		flex: 2 1 14rem;
+		flex: 2 1 10rem;
 	}
 
 	.creator {
