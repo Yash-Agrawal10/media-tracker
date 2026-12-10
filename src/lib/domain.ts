@@ -33,6 +33,7 @@ export type Properties = {
 	creator?: Credit[];
 	company?: Credit[];
 	form?: Form;
+	/** Where a work is from, for any medium. Only TMDB fills it in so far. */
 	country?: Country[];
 };
 

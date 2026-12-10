@@ -1,7 +1,8 @@
 // How the library page is filtered and sorted. The view lives in the URL, so
 // refreshing, going back and bookmarking all keep it.
+import { countryName } from '#lib/country.ts';
 import { mediums, ratings, statuses } from '#lib/domain.ts';
-import type { Rating } from '#lib/domain.ts';
+import type { Country, Medium, Rating } from '#lib/domain.ts';
 import { isOneOf } from '#lib/type-guards.ts';
 import type { Entry, Work } from '#lib/server/db/schema.ts';
 import { matches, readChoices, writeChoices, type Choices, type Filterable } from './filters';
@@ -39,6 +40,15 @@ export function withChoice<K extends keyof Choices>(
 	if (choice === undefined) delete choices[key];
 	else choices[key] = choice;
 	return { ...view, choices };
+}
+
+/**
+ * The view with a medium chosen, or none. Form only applies to shows, so it's
+ * cleared for anything else, where its row is hidden.
+ */
+export function withMedium(view: View, medium: Medium | undefined): View {
+	const next = withChoice(view, 'medium', medium);
+	return medium === 'show' ? next : withChoice(next, 'form', undefined);
 }
 
 /**
@@ -126,6 +136,16 @@ export function filterCounts(entries: Filterable[], view: View) {
 			count: ofMedium.filter((e) => e.status === status).length
 		}))
 	};
+}
+
+/**
+ * The country menu's options: the library's countries, plus the chosen one
+ * (e.g. from a link, before any work from there is added), sorted by name.
+ */
+export function countryOptions(entries: Filterable[], chosen: Country | undefined): Country[] {
+	const countries = new Set(entries.flatMap((e) => e.work.properties.country ?? []));
+	if (chosen) countries.add(chosen);
+	return [...countries].sort((a, b) => countryName(a).localeCompare(countryName(b)));
 }
 
 /**

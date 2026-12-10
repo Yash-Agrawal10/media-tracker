@@ -1,5 +1,6 @@
 import { TMDB_TOKEN } from '$app/env/private';
 import type { Country, Credit, Form } from '#lib/domain.ts';
+import { isCountry } from '#lib/country.ts';
 import { isPartialDate } from '#lib/partial-date.ts';
 import { isRecord } from '#lib/type-guards.ts';
 import { createFetcher } from './http';
@@ -110,7 +111,7 @@ const animationGenreId = 16;
 function toCountries(codes: unknown): Country[] {
 	if (!Array.isArray(codes)) throw unexpected();
 	return codes.map((code) => {
-		if (typeof code !== 'string' || !/^[A-Z]{2}$/.test(code)) throw unexpected();
+		if (typeof code !== 'string' || !isCountry(code)) throw unexpected();
 		return code;
 	});
 }

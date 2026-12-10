@@ -1,7 +1,8 @@
 <script lang="ts">
 	import Cover from '#lib/components/Cover.svelte';
 	import { byline } from '#lib/byline.ts';
-	import { appName, mediumLabels } from '#lib/domain.ts';
+	import { countryName } from '#lib/country.ts';
+	import { appName, formLabels, mediumLabels } from '#lib/domain.ts';
 	import { yearOf } from '#lib/partial-date.ts';
 	import EntryForm from './EntryForm.svelte';
 	import type { PageProps } from './$types';
@@ -9,6 +10,19 @@
 	let { data, form }: PageProps = $props();
 
 	const names = $derived(byline(data.work.medium, data.work.properties));
+
+	// e.g. "Show · 2023 · Animation · Japan", leaving out what's unknown.
+	const facts = $derived.by(() => {
+		const { medium, released, properties } = data.work;
+		return [
+			mediumLabels[medium],
+			released && yearOf(released),
+			properties.form && formLabels[properties.form],
+			properties.country?.map(countryName).join(', ')
+		]
+			.filter(Boolean)
+			.join(' · ');
+	});
 </script>
 
 <svelte:head>
@@ -35,7 +49,7 @@
 			{#if names}
 				<p class="byline">{names}</p>
 			{/if}
-			<p class="medium">{mediumLabels[data.work.medium]}{data.work.released ? ` · ${yearOf(data.work.released)}` : ''}</p>
+			<p class="facts">{facts}</p>
 		</section>
 
 		<EntryForm entry={data.entry} {form} />
@@ -106,7 +120,7 @@
 		font-size: var(--text-lg);
 	}
 
-	.medium {
+	.facts {
 		margin: 0;
 		color: var(--text-muted);
 	}

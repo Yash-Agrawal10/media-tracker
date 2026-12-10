@@ -4,6 +4,8 @@ Planned and deferred work, roughly in priority order within each section.
 
 ## Features
 
+- Keyword search in the library: a filter matching text against a work's title and credits, with a search box. Fits `filters.ts` as one more entry.
+- A rating filter, e.g. "at least Liked". Also one more entry in `filters.ts`, with its own control.
 - Order search results by popularity, e.g. ListenBrainz listen counts.
 - Show a sharper cover on the work page (500px instead of 250px).
 - Mix mediums in one library grid when sorting by date or rating, with each cover fit inside a same-sized box so rows stay even.
@@ -11,7 +13,9 @@ Planned and deferred work, roughly in priority order within each section.
 ## Sources
 
 - Movies from TMDB: add the `movie` medium, `movie/` IDs and a `director` credit (from the credits TMDB can include in the same request). Changing a CHECK rebuilds `works`, and `DROP TABLE works` cascades to `entries` (drizzle's `foreign_keys=OFF` is ignored inside its migration transaction), so keep the entries backup from `0001_drop_tmdb.sql` and test on a copy of the database first.
-- Anime in the library: `form` and `country` filters, a chip row for shows with an "Anime" shortcut (animation from JP), a country menu listing the library's countries, and both facts on the work page. Shows added before these properties need their entry saved again to get them.
+- Counts for the form chips, and settle whether each chip row's counts respect the other rows' choices (today medium counts ignore status, and status counts ignore form and country).
+- Refreshing stored works from their sources. Works are only fetched when added, so new properties (like `form` and `country`) reach older works only by hand.
+- Countries for albums, from the MusicBrainz artist's country (an extra request per lookup; a release's own country is where an edition was sold). Open Library has no reliable origin country for books.
 - Let each source define the search parameters it supports (e.g. which credit its creator text matches), so the search form shows only those fields, labeled to match ("Artist", "Author"). Until then the form has a generic "Creator" field, which sources that can't filter by creator (like TMDB) ignore.
 - Shorten an anime's byline. It falls back to all of TMDB's production companies, which include the production committee (e.g. "Production I.G, MAPPA, WIT STUDIO, Pony Canyon, Kodansha, …"). Ideas: show only the first few, recognize animation studios, or fill `creator` from TMDB's crew with original-work jobs ("Original Concept", "Comic Book") when `created_by` is empty: that finds Isayama for AoT but nobody for Frieren, and mixes "created the show" with "wrote the source".
 

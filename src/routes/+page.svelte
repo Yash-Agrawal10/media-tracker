@@ -4,9 +4,18 @@
 	import { byline } from '#lib/byline.ts';
 	import StatusPill from '#lib/components/StatusPill.svelte';
 	import WorkCard from '#lib/components/WorkCard.svelte';
-	import { appName, mediumPluralLabels, ratingLabels, statusLabels } from '#lib/domain.ts';
+	import { countryName } from '#lib/country.ts';
+	import {
+		appName,
+		formLabels,
+		forms,
+		mediumPluralLabels,
+		ratingLabels,
+		statusLabels
+	} from '#lib/domain.ts';
 	import {
 		arrange,
+		countryOptions,
 		directionLabels,
 		filterCounts,
 		groupByMedium,
@@ -15,6 +24,7 @@
 		sorts,
 		viewHref,
 		withChoice,
+		withMedium,
 		type Sort
 	} from './view';
 	import type { PageProps } from './$types';
@@ -25,10 +35,16 @@
 
 	const counts = $derived(filterCounts(data.entries, view));
 	const sections = $derived(groupByMedium(arrange(data.entries, view)));
+	const countries = $derived(countryOptions(data.entries, view.choices.country));
 
 	/** The options all come from `sorts`, so the value is always a Sort. */
 	function changeSort(event: Event & { currentTarget: HTMLSelectElement }) {
 		goto(viewHref({ ...view, sort: event.currentTarget.value as Sort, reverse: false }));
+	}
+
+	/** The options are the country codes, plus "" for any country. */
+	function changeCountry(event: Event & { currentTarget: HTMLSelectElement }) {
+		goto(viewHref(withChoice(view, 'country', event.currentTarget.value || undefined)));
 	}
 
 	/**
@@ -81,14 +97,14 @@
 		{#if counts.mediums.length > 1}
 			<div class="chips" role="group" aria-label="Medium">
 				<a
-					href={viewHref(withChoice(view, 'medium', undefined))}
+					href={viewHref(withMedium(view, undefined))}
 					aria-current={!view.choices.medium || undefined}
 				>
 					All <span>{counts.all}</span>
 				</a>
 				{#each counts.mediums as { medium, count } (medium)}
 					<a
-						href={viewHref(withChoice(view, 'medium', medium))}
+						href={viewHref(withMedium(view, medium))}
 						aria-current={view.choices.medium === medium || undefined}
 						{@attach view.choices.medium === medium && reveal}
 					>
@@ -113,7 +129,38 @@
 					{statusLabels[status]} <span>{count}</span>
 				</a>
 			{/each}
+			{#if countries.length > 0}
+				<!-- Applies on change, so it needs JavaScript. -->
+				<select aria-label="Country" onchange={changeCountry}>
+					<option value="">Any country</option>
+					{#each countries as country (country)}
+						<option value={country} selected={country === view.choices.country}>
+							{countryName(country)}
+						</option>
+					{/each}
+				</select>
+			{/if}
 		</div>
+		<!-- Only shows have a form so far. -->
+		{#if view.choices.medium === 'show'}
+			<div class="chips" role="group" aria-label="Form">
+				<a
+					href={viewHref(withChoice(view, 'form', undefined))}
+					aria-current={!view.choices.form || undefined}
+				>
+					Any form
+				</a>
+				{#each forms as form (form)}
+					<a
+						href={viewHref(withChoice(view, 'form', form))}
+						aria-current={view.choices.form === form || undefined}
+						{@attach view.choices.form === form && reveal}
+					>
+						{formLabels[form]}
+					</a>
+				{/each}
+			</div>
+		{/if}
 	</nav>
 
 	{#if sections.length === 0}
@@ -231,6 +278,15 @@
 		border-color: var(--accent);
 		background: var(--accent);
 		color: var(--on-accent);
+	}
+
+	/* Sized like the chips beside it. */
+	.chips select {
+		padding-top: var(--space-1);
+		padding-bottom: var(--space-1);
+		border-radius: 999px;
+		font-size: var(--text-sm);
+		font-weight: 500;
 	}
 
 	.chips span {

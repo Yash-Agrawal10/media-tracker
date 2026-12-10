@@ -4,8 +4,10 @@ import {
 	filterCounts,
 	groupByMedium,
 	parseView,
+	countryOptions,
 	viewHref,
 	withChoice,
+	withMedium,
 	type View
 } from './view';
 
@@ -61,13 +63,46 @@ describe('withChoice', () => {
 	});
 });
 
+describe('withMedium', () => {
+	const animation: View = {
+		...everything,
+		choices: { medium: 'show', form: 'animation', country: 'JP' }
+	};
+
+	it('keeps the form for shows', () => {
+		expect(withMedium(animation, 'show').choices).toEqual(animation.choices);
+	});
+
+	it('clears the form for anything else, keeping the country', () => {
+		expect(withMedium(animation, 'book').choices).toEqual({ medium: 'book', country: 'JP' });
+		expect(withMedium(animation, undefined).choices).toEqual({ country: 'JP' });
+	});
+});
+
+describe('countryOptions', () => {
+	const withCountries = (country?: string[]) => ({
+		status: 'finished' as const,
+		work: { medium: 'show' as const, properties: { country } }
+	});
+
+	it('lists each country in the library once, by name', () => {
+		const entries = [withCountries(['US']), withCountries(['JP', 'US']), withCountries()];
+		// Japan, United States.
+		expect(countryOptions(entries, undefined)).toEqual(['JP', 'US']);
+	});
+
+	it('includes the chosen country even when no entry has it', () => {
+		expect(countryOptions([withCountries(['US'])], 'FR')).toEqual(['FR', 'US']);
+	});
+});
+
 describe('arrange', () => {
 	// Newest first, as the library lists them.
 	const entries = [
-		{ status: 'finished', rating: 'liked', finished: '2024-03', work: { title: 'Blonde', medium: 'album', released: '2016-08-20' } },
-		{ status: 'in_progress', rating: null, finished: null, work: { title: 'Jade City', medium: 'book', released: '2017' } },
-		{ status: 'finished', rating: 'loved', finished: '2023', work: { title: 'Kid A', medium: 'album', released: '2000-10-02' } },
-		{ status: 'finished', rating: 'liked', finished: '2024-11-02', work: { title: 'Amnesiac', medium: 'album', released: null } }
+		{ status: 'finished', rating: 'liked', finished: '2024-03', work: { title: 'Blonde', medium: 'album', released: '2016-08-20', properties: {} } },
+		{ status: 'in_progress', rating: null, finished: null, work: { title: 'Jade City', medium: 'book', released: '2017', properties: {} } },
+		{ status: 'finished', rating: 'loved', finished: '2023', work: { title: 'Kid A', medium: 'album', released: '2000-10-02', properties: {} } },
+		{ status: 'finished', rating: 'liked', finished: '2024-11-02', work: { title: 'Amnesiac', medium: 'album', released: null, properties: {} } }
 	] as const;
 	const titles = (view: Partial<View>) =>
 		arrange([...entries], { ...everything, ...view }).map((e) => e.work.title);
@@ -149,9 +184,9 @@ describe('arrange', () => {
 
 describe('filterCounts', () => {
 	const entries = [
-		{ status: 'finished', work: { medium: 'album' } },
-		{ status: 'planned', work: { medium: 'album' } },
-		{ status: 'finished', work: { medium: 'book' } }
+		{ status: 'finished', work: { medium: 'album', properties: {} } },
+		{ status: 'planned', work: { medium: 'album', properties: {} } },
+		{ status: 'finished', work: { medium: 'book', properties: {} } }
 	] as const;
 	const counts = (view: Partial<View>) => filterCounts([...entries], { ...everything, ...view });
 

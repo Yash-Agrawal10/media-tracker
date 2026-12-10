@@ -158,5 +158,5 @@ The library's filters are worked out on the page from any layer (medium, propert
 ## 2026-12-10: Anime is animation from Japan
 
 **Context:** The library should be able to show just anime. TMDB has no "anime" field, only genres and origin countries.
-**Decision:** Shows get two facts as properties: `form` (`animation` when TMDB's genres include Animation, else `live_action`) and `country` (TMDB's origin countries, as ISO codes). Anime is the two combined, animation from JP, not a stored value. TMDB's other genres aren't stored.
+**Decision:** Two facts are properties: a show's `form` (`animation` when TMDB's genres include Animation, else `live_action`), and a work's `country` (where it's from, as ISO codes; TMDB's origin countries for shows, and no other source yet). Anime is the two combined, picked in the library as Animation and Japan, with no shortcut or stored value of its own. TMDB's other genres aren't stored.
 **Why:** Facts the source gives stay true if our idea of anime changes, and combine into other views too (e.g. Korean live action). Filters already combine, so anime needs no special case.

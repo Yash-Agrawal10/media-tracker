@@ -1,15 +1,16 @@
 // The library's filters. Each one reads its choice from the URL and checks
 // entries against it, and an entry shows when it passes every chosen filter.
-import { mediums, statuses } from '#lib/domain.ts';
-import type { Medium, Status } from '#lib/domain.ts';
+import { isCountry } from '#lib/country.ts';
+import { forms, mediums, statuses } from '#lib/domain.ts';
+import type { Country, Form, Medium, Status } from '#lib/domain.ts';
 import { isOneOf } from '#lib/type-guards.ts';
 import type { Entry, Work } from '#lib/server/db/schema.ts';
 
 /** What each filter can be set to, by its URL key, e.g. `?medium=book`. */
-export type Choices = { medium: Medium; status: Status };
+export type Choices = { medium: Medium; status: Status; form: Form; country: Country };
 
 /** The fields filters read, so tests can pass small objects. */
-export type Filterable = Pick<Entry, 'status'> & { work: Pick<Work, 'medium'> };
+export type Filterable = Pick<Entry, 'status'> & { work: Pick<Work, 'medium' | 'properties'> };
 
 /** A filter reads its choice from the URL and checks entries against it. */
 type Filter<Choice> = {
@@ -26,6 +27,15 @@ const filters: { [K in keyof Choices]: Filter<Choices[K]> } = {
 	status: {
 		parse: (value) => (isOneOf(statuses, value) ? value : null),
 		test: (status, entry) => entry.status === status
+	},
+	form: {
+		parse: (value) => (isOneOf(forms, value) ? value : null),
+		test: (form, entry) => entry.work.properties.form === form
+	},
+	// Any of a work's countries, so co-productions show under each.
+	country: {
+		parse: (value) => (isCountry(value) ? value : null),
+		test: (country, entry) => entry.work.properties.country?.includes(country) ?? false
 	}
 };
 
