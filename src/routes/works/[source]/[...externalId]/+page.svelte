@@ -84,10 +84,12 @@
 		box-shadow: var(--shadow-lg);
 	}
 
+	/* Capped, so the form's fields don't stretch across a wide page. */
 	.content {
 		display: grid;
 		gap: var(--space-6);
 		min-width: 0;
+		max-width: 48rem;
 	}
 
 	.details {
