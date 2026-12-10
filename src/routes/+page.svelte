@@ -29,6 +29,17 @@
 	function changeSort(event: Event & { currentTarget: HTMLSelectElement }) {
 		goto(viewHref({ ...view, sort: event.currentTarget.value as Sort, reverse: false }));
 	}
+
+	/**
+	 * Scrolls a chip's row sideways until the chip is in view, e.g. a chosen
+	 * status past the edge of a phone screen. Attached to chosen chips only.
+	 */
+	function reveal(chip: HTMLElement) {
+		const row = chip.parentElement;
+		if (!row) return;
+		const hidden = chip.getBoundingClientRect().right - row.getBoundingClientRect().right;
+		if (hidden > 0) row.scrollLeft += hidden + parseFloat(getComputedStyle(row).paddingRight);
+	}
 </script>
 
 <svelte:head>
@@ -67,23 +78,31 @@
 	<!-- Plain links, so filtering works before the page has fully loaded. -->
 	<nav class="filters" aria-label="Filters">
 		{#if counts.mediums.length > 1}
-			<div class="chips">
+			<div class="chips" role="group" aria-label="Medium">
 				<a href={viewHref({ ...view, medium: null })} aria-current={!view.medium || undefined}>
 					All <span>{counts.all}</span>
 				</a>
 				{#each counts.mediums as { medium, count } (medium)}
-					<a href={viewHref({ ...view, medium })} aria-current={view.medium === medium || undefined}>
+					<a
+						href={viewHref({ ...view, medium })}
+						aria-current={view.medium === medium || undefined}
+						{@attach view.medium === medium && reveal}
+					>
 						{mediumPluralLabels[medium]} <span>{count}</span>
 					</a>
 				{/each}
 			</div>
 		{/if}
-		<div class="chips">
+		<div class="chips" role="group" aria-label="Status">
 			<a href={viewHref({ ...view, status: null })} aria-current={!view.status || undefined}>
 				Any status <span>{counts.anyStatus}</span>
 			</a>
 			{#each counts.statuses as { status, count } (status)}
-				<a href={viewHref({ ...view, status })} aria-current={view.status === status || undefined}>
+				<a
+					href={viewHref({ ...view, status })}
+					aria-current={view.status === status || undefined}
+					{@attach view.status === status && reveal}
+				>
 					{statusLabels[status]} <span>{count}</span>
 				</a>
 			{/each}
@@ -170,10 +189,16 @@
 		margin-bottom: var(--space-8);
 	}
 
+	/* One line per row, scrolling sideways when it doesn't fit (e.g. on phones),
+	   so rows don't wrap into each other. The negative margin lets it scroll to
+	   the screen edge, with padding keeping the chips' rest position. */
 	.chips {
 		display: flex;
-		flex-wrap: wrap;
 		gap: var(--space-2);
+		margin: 0 calc(-1 * var(--space-6));
+		padding: 0 var(--space-6);
+		overflow-x: auto;
+		scrollbar-width: none;
 	}
 
 	.chips a {
@@ -184,6 +209,7 @@
 		color: var(--text);
 		font-size: var(--text-sm);
 		font-weight: 500;
+		white-space: nowrap;
 		transition:
 			border-color var(--transition),
 			background var(--transition);
@@ -196,8 +222,8 @@
 
 	.chips a[aria-current] {
 		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--accent);
+		background: var(--accent);
+		color: var(--on-accent);
 	}
 
 	.chips span {
