@@ -80,7 +80,8 @@ removes its entry. Posts to the page's add, update and delete actions.
 					name="finished"
 					bind:value={finished}
 					pattern={partialDatePattern}
-					placeholder="2024, 2024-03 or 2024-03-15"
+					placeholder="Year, month or day, e.g. 2024-03"
+					title="A year, month or day: 2024, 2024-03 or 2024-03-15"
 				/>
 			</label>
 		{:else}
