@@ -160,3 +160,9 @@ The library's filters are worked out on the page from any layer (medium, propert
 **Context:** The library should be able to show just anime. TMDB has no "anime" field, only genres and origin countries.
 **Decision:** Two facts are properties: a show's `form` (`animation` when TMDB's genres include Animation, else `live_action`), and a work's `country` (where it's from, as ISO codes; TMDB's origin countries for shows, and no other source yet). Anime is the two combined, picked in the library as Animation and Japan, with no shortcut or stored value of its own. TMDB's other genres aren't stored.
 **Why:** Facts the source gives stay true if our idea of anime changes, and combine into other views too (e.g. Korean live action). Filters already combine, so anime needs no special case.
+
+## 2026-12-10: Refreshing works
+
+**Context:** A work is a copy of its source's data, taken when it's added. New properties don't reach older works, sources fix their data, and TMDB allows caching for at most 6 months.
+**Decision:** `npm run refresh` fetches every work in the library from its source again and stores it, leaving entries alone. A work its source fails on, or no longer has, keeps its copy and is listed as skipped. It runs by hand, one work at a time, and backs the database up first. The logic is `refreshLibrary` in `src/lib/server/refresh.ts`; `scripts/refresh.ts` loads it through Vite, so the app's `$app/env/private` and `#lib` imports work from the command line.
+**Why:** Reusing the lookup and upsert that adding a work does means no new source or database code. By hand keeps it predictable, and the app has nothing that runs in the background. Removed works aren't refetched, since they aren't in the library.
